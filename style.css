@@ -2,7 +2,7 @@
 :root {
   color-scheme: dark;
   --bg: #0b1220; --panel: #121d2e; --panel2: #172438; --line: #26364d;
-  --text: #edf3fb; --muted: #9aabc0; --green: #38c995; --red: #ff6d79;
+  --text: #edf3fb; --muted: #9aabc0; --green: #00e676; --red: #b71c1c;
   --blue: #79aefc; --amber: #f2bd61;
 }
 body { margin: 0; background: radial-gradient(ellipse at top, #17263b 0, var(--bg) 55%); color: var(--text); font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
