@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#101827">
   <title>Crypto Monitor – BTC · BNB · SOL</title>
   <link rel="stylesheet" href="style.css?v=2.3">
+  <style>
+    .quote-card .change.positive { color: #00e676; }
+    .quote-card .change.negative { color: #ff5252; }
+    .quote-card .change.neutral { color: #ffffff; }
+  </style>
 </head>
 <body>
   <main class="shell">
@@ -25,7 +30,7 @@
         <strong id="lastUpdated">—</strong>
       </div>
       <div class="toolbar-actions">
-        <span class="refresh-label">Automatikus frissítés: 5 percenként, egész időpontokhoz igazítva</span>
+        
         <button id="refreshBtn" type="button">Frissítés most</button>
       </div>
     </section>
@@ -73,6 +78,6 @@
     </footer>
   </main>
   <script src="common.js?v=2.3"></script>
-  <script src="app.js?v=2.3"></script>
+  <script src="app.js?v=2.4"></script>
 </body>
 </html>

@@ -63,7 +63,7 @@ async function refresh() {
  $("connectionText").textContent="Adatok frissítése…"; $("connectionDot").className="dot";
  const tasks=COINS.map(coin=>{
    const ticker=getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`);
-   ticker.then(t=>{const el=$("quote"+coin.ticker);el.querySelector('.price').textContent=fmtPrice(+t.lastPrice);const c=el.querySelector('.change');c.textContent=pct(+t.priceChangePercent)+' · 24h';c.className='change '+signedClass(+t.priceChangePercent);}).catch(()=>{$("quote"+coin.ticker).querySelector('.change').textContent='Adat nem elérhető';});
+   ticker.then(t=>{const el=$("quote"+coin.ticker);el.querySelector('.price').textContent=fmtPrice(+t.lastPrice);const c=el.querySelector('.change');const raw=Number(t.priceChangePercent); const rounded=Number(raw.toFixed(2)); c.textContent=pct(rounded)+' · 24h';c.className='change '+signedClass(rounded);}).catch(()=>{$("quote"+coin.ticker).querySelector('.change').textContent='Adat nem elérhető'; $("quote"+coin.ticker).querySelector('.change').className='change';});
    return loadCoin(coin,ticker);
  });
  const fear=refreshFear();
@@ -95,4 +95,4 @@ async function refreshFear() {
     console.warn('CoinMarketCap Fear & Greed:', error);
   }
 }
-$("refreshBtn").addEventListener("click",refresh);refresh();scheduleAlignedRefresh(refresh);
+$("refreshBtn").addEventListener("click",refresh);refresh();
