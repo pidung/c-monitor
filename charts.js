@@ -1,26 +1,28 @@
 (() => {
-const periods={'1H':['5m',12],'4H':['5m',48],'24H':['5m',288],'7D':['1h',168],'30D':['4h',180]};
+const periods={'5m':['5m',168],'15m':['15m',168],'1H':['1h',168],'4H':['4h',168],'1D':['1d',168],'1W':['1w',168]};
 const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,'#2455d6']];
-let selected='24H', token='SOL', generation=0;
+let selected='1H', token='SOL', generation=0;
 const root=document.getElementById('priceCharts');
 function buttons(id,keys,choose){const el=document.getElementById(id);for(const key of keys){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{choose(key);update();};el.append(b);}return el;}
 const tc=buttons('tokens',COINS.map(c=>c.ticker),k=>token=k), pc=buttons('periods',Object.keys(periods),k=>selected=k);
-const time=t=>new Date(t).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const time=t=>new Date(t).toLocaleString('hu-HU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 function draw(rows,count,interval){
- const all=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
- if(all.length<count+199||all.some(p=>Object.values(p).some(v=>!Number.isFinite(v))||p.l<=0||p.h<Math.max(p.o,p.c)||p.l>Math.min(p.o,p.c)))throw Error('Hiányos gyertyaadatok');
+ const all=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[7]}));
+ if(all.length<count||all.some(p=>Object.values(p).some(v=>!Number.isFinite(v))||p.l<=0||p.h<Math.max(p.o,p.c)||p.l>Math.min(p.o,p.c)))throw Error('Hiányos gyertyaadatok');
  for(let i=0;i<all.length;i++)all[i].ma=averages.map(([n])=>i<n-1?null:all.slice(i-n+1,i+1).reduce((s,p)=>s+p.c,0)/n);
  const points=all.slice(-count), first=points[0],last=points.at(-1),change=(last.c/first.o-1)*100;
  const vals=points.flatMap(p=>[p.l,p.h,...p.ma.filter(v=>v!==null)]),lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.06,hi*.0001),min=lo-pad,max=hi+pad;
- const W=1100,H=440,L=88,R=1080,T=20,B=400,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(1,step*.65);
+ const W=1100,H=550,L=88,R=1080,T=20,B=400,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(1,step*.65);
  const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>MA ${n}</span>`).join('');
  const grid=Array.from({length:6},(_,i)=>{const v=max-(max-min)*i/5,yy=y(v);return `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:4})}</text>`;}).join('');
  const candles=points.map((p,i)=>{const c=p.c>=p.o?'var(--green)':'var(--red)';return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c}"/>`;}).join('');
- const lines=averages.map(([n,c],j)=>`<polyline points="${points.map((p,i)=>`${x(i)},${y(p.ma[j])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('');
- const ticks=Array.from({length:5},(_,i)=>{const j=Math.round(i*(points.length-1)/4);return `<text x="${x(j)}" y="425" text-anchor="${i===0?'start':i===4?'end':'middle'}">${time(points[j].t)}</text>`;}).join('');
- root.innerHTML=`<article class="chart-card"><h3>${token} · ${interval} gyertyák · ${selected}</h3><div class="chart-value">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div><div class="ma-legend">${legend}</div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}${ticks}<line class="cursor" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div></article>`;
+ const vmax=Math.max(1,...points.map(p=>p.v));
+ const volumes=points.map((p,i)=>`<rect x="${x(i)-bw/2}" y="${510-90*p.v/vmax}" width="${bw}" height="${90*p.v/vmax}" fill="${p.c>=p.o?'var(--green)':'var(--red)'}"/>`).join('');
+ const lines=averages.map(([n,c],j)=>`<polyline points="${points.map((p,i)=>p.ma[j]===null?null:`${x(i)},${y(p.ma[j])}`).filter(Boolean).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('');
+ const ticks=Array.from({length:5},(_,i)=>{const j=Math.round(i*(points.length-1)/4);return `<text x="${x(j)}" y="535" text-anchor="${i===0?'start':i===4?'end':'middle'}">${time(points[j].t)}</text>`;}).join('');
+ root.innerHTML=`<article class="chart-card"><h3>${token} · ${interval} gyertyák · ${points.length} db</h3><div class="chart-value">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div><div class="ma-legend">${legend}</div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}<line x1="${L}" x2="${R}" y1="410" y2="410" stroke="var(--line)"/><text x="${L}" y="415">Volume (USDT)</text>${volumes}${ticks}<line class="cursor" y1="${T}" y2="510" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div></article>`;
  const svg=root.querySelector('svg'),cursor=svg.querySelector('.cursor'),detail=root.querySelector('.chart-detail');
- function show(i){const p=points[i];detail.textContent=`${time(p.t)} · Nyitó: ${fmtPrice(p.o)} · Maximum: ${fmtPrice(p.h)} · Minimum: ${fmtPrice(p.l)} · Záró: ${fmtPrice(p.c)} | `+averages.map(([n],j)=>`MA ${n}: ${fmtPrice(p.ma[j])}`).join(' · ');}
+ function show(i){const p=points[i];detail.textContent=`${time(p.t)} · Nyitó: ${fmtPrice(p.o)} · Maximum: ${fmtPrice(p.h)} · Minimum: ${fmtPrice(p.l)} · Záró: ${fmtPrice(p.c)} · Volume: ${p.v.toLocaleString('en-US',{maximumFractionDigits:0})} USDT | `+averages.map(([n],j)=>`MA ${n}: ${p.ma[j]===null?'—':fmtPrice(p.ma[j])}`).join(' · ');}
  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(points.length-1,Math.floor((xx-L)/step)));cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');show(i);});
  svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
