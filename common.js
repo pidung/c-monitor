@@ -26,3 +26,16 @@ async function getJSON(url) {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }
+
+// Align automatic refresh to wall-clock five-minute boundaries + 2 seconds.
+function scheduleAlignedRefresh(callback) {
+  const offset = 2000;
+  let timer;
+  function arm() {
+    clearTimeout(timer);
+    const now = Date.now();
+    const next = (Math.floor((now - offset) / REFRESH_MS) + 1) * REFRESH_MS + offset;
+    timer = setTimeout(() => { arm(); callback(); }, next - now);
+  }
+  arm();
+}

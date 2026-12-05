@@ -36,5 +36,5 @@ function draw(rows,count,interval){
  svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
 async function update(){cached=null;const id=++generation,[interval]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=535`);if(id===generation){cached=rows;redraw();}}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
-document.getElementById('refreshBtn').addEventListener('click',update);update();setInterval(update,REFRESH_MS);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?1:2;redraw();});
+document.getElementById('refreshBtn').addEventListener('click',update);update();scheduleAlignedRefresh(update);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?1:2;redraw();});
 })();

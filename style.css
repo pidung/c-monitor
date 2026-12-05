@@ -58,3 +58,17 @@ footer { margin-top:20px; border-top:1px solid var(--line); padding-top:12px; }
 .chart-shell .topbar .back-link { display:inline-flex; align-items:center; border:1px solid #456184; color:var(--text); background:#203653; padding:9px 14px; border-radius:9px; font:700 13.3333px Arial,sans-serif; line-height:normal; text-decoration:none; }
 .chart-shell .topbar .back-link:hover { background:#2a4669; }
 .chart-shell .topbar { align-items:center; }
+
+/* Compact mobile layout: full-width quote cards in source order. */
+@media (max-width: 700px) {
+  .shell { width: 100%; padding: 5px; }
+  .price-grid { grid-template-columns: minmax(0, 1fr); gap: 5px; margin-bottom: 10px; }
+  .price-grid .coin-card, .coin-card, .toolbar, .panel, .metric,
+  .summary-item, .explain-grid > div, .chart-shell .panel, .chart-shell .chart-card,
+  button, .periods button, .chart-shell .periods button, .pill, footer, .status-wrap { padding: 5px; }
+  .price-grid .quote-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 5px; }
+  .quote-card .price { margin: 0; text-align: center; font-size: clamp(18px, 5vw, 26px); }
+  .quote-card .change { margin: 0; text-align: right; font-size: 12px; }
+  .coin-grid, .metrics, .summary-grid, .explain-grid { gap: 5px; }
+  .toolbar, .topbar { gap: 5px; }
+}

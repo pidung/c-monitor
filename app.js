@@ -95,4 +95,4 @@ async function refreshFear() {
     console.warn('CoinMarketCap Fear & Greed:', error);
   }
 }
-$("refreshBtn").addEventListener("click",refresh);refresh();setInterval(refresh,REFRESH_MS);
+$("refreshBtn").addEventListener("click",refresh);refresh();scheduleAlignedRefresh(refresh);
