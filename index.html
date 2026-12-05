@@ -10,6 +10,11 @@
     .quote-card .change.positive { color: #00e676; }
     .quote-card .change.negative { color: #ff5252; }
     .quote-card .change.neutral { color: #ffffff; }
+    @media (max-width: 560px) {
+      .toolbar { flex-direction: row; align-items: center; justify-content: space-between; gap: 5px; }
+      .toolbar-actions { width: auto; flex: 0 0 auto; justify-content: flex-end; margin-left: auto; }
+      #refreshBtn { white-space: nowrap; }
+    }
   </style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
