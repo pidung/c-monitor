@@ -1,34 +1,6 @@
-const COINS = [
-  { symbol: "BTCUSDT", name: "BTC", ticker: "BTC" },
-  { symbol: "BNBUSDT", name: "BNB", ticker: "BNB" },
-  { symbol: "SOLUSDT", name: "SOL", ticker: "SOL" }
-];
-const SPOT = "https://api.binance.com";
-const FUTURES = "https://fapi.binance.com";
-const REFRESH_MS = 5 * 60 * 1000;
-const $ = (id) => document.getElementById(id);
-
-function fmtPrice(value) {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: value < 1 ? 4 : 2 }).format(value) + " $";
-}
-function fmtMoney(value) {
-  if (!Number.isFinite(value)) return "—";
-  const abs = Math.abs(value);
-  const suffix = abs >= 1e9 ? "B" : abs >= 1e6 ? "M" : abs >= 1e3 ? "K" : "";
-  const divisor = suffix === "B" ? 1e9 : suffix === "M" ? 1e6 : suffix === "K" ? 1e3 : 1;
-  return (value < 0 ? "−" : value > 0 ? "+" : "") + (abs / divisor).toFixed(2) + " " + suffix + " $";
-}
-function pct(value) { return Number.isFinite(value) ? (value > 0 ? "+" : "") + value.toFixed(2) + "%" : "—"; }
-function signedClass(value) { return value > 0 ? "positive" : value < 0 ? "negative" : "neutral"; }
-async function getJSON(url) {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
-}
-async function loadCoin(coin) {
+async function loadCoin(coin, tickerPromise) {
   const [ticker, premium, oi, klines] = await Promise.all([
-    getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`),
+    tickerPromise,
     getJSON(`${FUTURES}/fapi/v1/premiumIndex?symbol=${coin.symbol}`),
     getJSON(`${FUTURES}/fapi/v1/openInterest?symbol=${coin.symbol}`),
     getJSON(`${SPOT}/api/v3/klines?symbol=${coin.symbol}&interval=5m&limit=288`)
@@ -65,8 +37,6 @@ function renderCoin(data) {
   const fundingClass = signedClass(data.funding);
   return `<article class="coin-card">
     <div class="coin-head"><div><span class="coin-name">${data.name}</span></div><span class="pill">Binance</span></div>
-    <div class="price">${fmtPrice(data.price)}</div>
-    <div class="change ${changeClass}">${pct(data.change)} · 24 óra</div>
     <div class="metrics">
       ${metric("Open Interest", fmtMoney(data.oiUsd), "Futures névérték")}
       ${metric("Funding rate", pct(data.funding), "Aktuális periódus", fundingClass)}
@@ -89,33 +59,21 @@ function makeSummary(items) {
   }).join("");
 }
 async function refresh() {
-  const button = $("refreshBtn");
-  button.disabled = true;
-  $("connectionText").textContent = "Adatok frissítése…";
-  $("connectionDot").className = "dot";
-  try {
-    const results = await Promise.all(COINS.map(loadCoin));
-    $("coinGrid").innerHTML = results.map(renderCoin).join("");
-    $("marketSummary").innerHTML = makeSummary(results);
-    $("lastUpdated").textContent = new Date().toLocaleString("hu-HU");
-    $("connectionText").textContent = "Adatkapcsolat rendben";
-    $("connectionDot").className = "dot good";
-    $("coinGrid").querySelectorAll(".error").forEach(e => e.remove());
-  } catch (error) {
-    console.error(error);
-    $("connectionText").textContent = "Adatlekérési hiba";
-    $("connectionDot").className = "dot bad";
-    const note = document.createElement("div");
-    note.className = "error";
-    note.textContent = "Nem sikerült minden adatot lekérni. Próbáld újra később. Részlet: " + error.message;
-    $("coinGrid").appendChild(note);
-    if ($("lastUpdated").textContent === "—") {
-      $("marketSummary").innerHTML = `<div class="summary-item">Az API jelenleg nem elérhető. Ellenőrizd a kapcsolatot, vagy próbáld újra.</div>`;
-    }
-  } finally {
-    button.disabled = false;
-  }
+ const button=$("refreshBtn"); if(button.disabled)return; button.disabled=true;
+ $("connectionText").textContent="Adatok frissítése…"; $("connectionDot").className="dot";
+ const tasks=COINS.map(coin=>{
+   const ticker=getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`);
+   ticker.then(t=>{const el=$("quote"+coin.ticker);el.querySelector('.price').textContent=fmtPrice(+t.lastPrice);const c=el.querySelector('.change');c.textContent=pct(+t.priceChangePercent)+' · 24h';c.className='change '+signedClass(+t.priceChangePercent);}).catch(()=>{$("quote"+coin.ticker).querySelector('.change').textContent='Adat nem elérhető';});
+   return loadCoin(coin,ticker);
+ });
+ const fear=refreshFear();
+ try {
+ const results=await Promise.allSettled(tasks); const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+ $("coinGrid").innerHTML=results.map((r,i)=>r.status==='fulfilled'?renderCoin(r.value):`<article class="coin-card"><strong>${COINS[i].ticker}</strong><p class="muted">A piaci mutatók nem elérhetők.</p></article>`).join('');
+ $("marketSummary").innerHTML=good.length?makeSummary(good):'A mutatók nem elérhetők.';
+ await fear; $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
+ $("connectionText").textContent=good.length===3?'Adatkapcsolat rendben':'Részleges adatkapcsolat'; $("connectionDot").className='dot '+(good.length===3?'good':'bad');
+ } finally {button.disabled=false;}
 }
-$("refreshBtn").addEventListener("click", refresh);
-refresh();
-setInterval(refresh, REFRESH_MS);
+async function refreshFear(){const el=$('fearCard');try{const d=(await getJSON('https://api.alternative.me/fng/?limit=1')).data[0];const v=Number(d.value);if(!Number.isFinite(v)||v<0||v>100)throw Error('Érvénytelen index');el.querySelector('.fear-value').textContent=v+' / 100';el.querySelector('.fear-label').textContent=d.value_classification;el.querySelector('progress').value=v;el.querySelector('.fear-date').textContent=new Date(Number(d.timestamp)*1000).toLocaleDateString('hu-HU');}catch{el.querySelector('.fear-label').textContent='Adat nem elérhető';}}
+$("refreshBtn").addEventListener("click",refresh);refresh();setInterval(refresh,REFRESH_MS);
