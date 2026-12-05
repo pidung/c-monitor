@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Crypto Monitor – BTC · BNB · SOL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">SAJÁT PIACI FIGYELŐ</div>
+        <h1>Crypto Monitor</h1>
+        <p class="subtitle">BTC · BNB · SOL — spot és futures piaci mutatók</p>
+      </div>
+      <div class="status-wrap">
+        <span id="connectionDot" class="dot"></span>
+        <span id="connectionText">Kapcsolódás…</span>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div>
+        <div class="muted small">Utoljára frissítve</div>
+        <strong id="lastUpdated">—</strong>
+      </div>
+      <div class="toolbar-actions">
+        <span class="refresh-label">Automatikus frissítés: 5 perc</span>
+        <button id="refreshBtn" type="button">Frissítés most</button>
+      </div>
+    </section>
+
+    <section class="coin-grid" id="coinGrid" aria-live="polite">
+      <article class="coin-card skeleton"></article>
+      <article class="coin-card skeleton"></article>
+      <article class="coin-card skeleton"></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">PIACI HELYZET</div>
+          <h2>Mit mutatnak együtt a mutatók?</h2>
+        </div>
+        <span class="muted small">Automatikus, szabályalapú összefoglaló</span>
+      </div>
+      <div id="marketSummary" class="summary-grid">
+        <div class="summary-item">Az adatok betöltése után jelenik meg.</div>
+      </div>
+      <p class="fineprint">Ez indikátor-alapú megfigyelés, nem vételi vagy eladási jelzés. A rövid időszakos adatok zajosak lehetnek.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">MUTATÓK ÉRTELMEZÉSE</div>
+          <h2>Mit érdemes nézni?</h2>
+        </div>
+      </div>
+      <div class="explain-grid">
+        <div><h3>Open Interest (OI)</h3><p>A nyitott futures pozíciók összesített névértéke. Csökkenése pozíciózárásra, növekedése új pozíciók épülésére utalhat. Önmagában nem mondja meg, hogy a piac nettó long vagy short.</p></div>
+        <div><h3>Funding rate</h3><p>A perpetual futures long és short pozíciói közötti időszakos finanszírozási ráta. Pozitív érték általában a long oldal túlsúlyos keresletét, negatív érték a short oldalét jelzi.</p></div>
+        <div><h3>Spot CVD (24h becslés)</h3><p>A Binance spot 5 perces gyertyáinak taker vételi és eladási forgalmából számított különbség. Pozitív: agresszív vevői fölény; negatív: agresszív eladói fölény. Nem a teljes piacot méri.</p></div>
+        <div><h3>Árfolyamváltozás</h3><p>A Binance spot 24 órás változása. Mindig együtt érdemes értelmezni az OI, a funding és a spot forgalom alakulásával.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Adatforrás: Binance publikus Spot és USDⓈ-M Futures API. A weboldal nem kezel pénztárcát, nem kér privát kulcsot és nem küld kereskedési megbízást.</p>
+      <p>Az adatok tájékoztató jellegűek. API-korlátozás, hálózati hiba vagy szolgáltatói kiesés esetén átmenetileg hiányozhatnak.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
