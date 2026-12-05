@@ -31,3 +31,6 @@ A legegyszerűbb VS Code Live Server bővítményével vagy egy helyi HTTP szerv
 2. Likvidálások 24 órás összesítése.
 3. Grafikonok és 1h / 24h / 7d idősíkok.
 4. CVD és OI idősorok mentése külső adattárolóba, ha később saját történeti adatbázist szeretnénk.
+
+## v1.1
+Árfolyamgrafikonok: BTC, BNB, SOL; közös 1H/4H/24H/7D/30D választó. A charts.js fájlt is fel kell tölteni. A grafikon a Binance spot gyertyák záróárait mutatja, az utolsó gyertya még nyitott lehet. Az időtáv a gyertyák időrácsához igazodik.
