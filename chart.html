@@ -1,5 +1,16 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crypto Monitor – Grafikon</title><link rel="stylesheet" href="style.css?v=2.1"></head><body><main class="shell chart-shell"><header class="topbar"><a class="back-link" href="index.html">Áttekintő</a><button id="refreshBtn">Frissítés</button></header>    <section class="panel">
-      <div class="section-heading chart-heading"><div><div class="eyebrow">BINANCE SPOT</div><h2>Árfolyamgrafikon</h2></div><div id="tokens" class="periods" aria-label="Token"></div><div id="periods" class="periods" aria-label="Időtáv"></div></div>
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crypto Monitor – Grafikon</title><link rel="stylesheet" href="style.css?v=2.1"><style>
+.chart-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chart-controls .chart-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #456184;border-radius:9px;background:#203653;color:var(--text);text-decoration:none}
+.chart-controls .chart-icon:hover{background:#2a4669}
+.chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.chart-controls{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:8px}.chart-controls #tokens{grid-column:2;justify-content:center}.chart-controls #refreshBtn{grid-column:3;grid-row:1}.chart-controls #periods{grid-column:1/-1;grid-row:2;justify-content:center}}
+</style></head><body><main class="shell chart-shell"><section class="panel">
+      <div class="chart-controls">
+        <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
+        <div id="tokens" class="periods" aria-label="Token"></div>
+        <div id="periods" class="periods" aria-label="Időtáv"></div>
+        <button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button>
+      </div>
       <div id="priceCharts" class="price-charts"></div>
     </section>
 </main><script src="common.js?v=2.1"></script><script src="charts.js?v=2.1"></script></body></html>
