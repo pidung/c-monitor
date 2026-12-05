@@ -2,15 +2,17 @@
 .chart-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .chart-controls .chart-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #456184;border-radius:9px;background:#203653;color:var(--text);text-decoration:none}
 .chart-controls .chart-icon:hover{background:#2a4669}
-.chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:700px){.chart-controls{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:8px}.chart-controls #tokens{grid-column:2;justify-content:center}.chart-controls #refreshBtn{grid-column:3;grid-row:1}.chart-controls #periods{grid-column:1/-1;grid-row:2;justify-content:center}}
+.chart-actions{display:flex;gap:6px;align-items:center}.chart-icon:disabled{opacity:.35;cursor:default}.chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.chart-controls{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.chart-controls #tokens{grid-column:2;justify-content:center}.chart-controls .chart-actions{grid-column:3;grid-row:1}.chart-controls #periods{grid-column:1/-1;grid-row:2;justify-content:center}}
+@media(max-width:700px){.chart-controls{grid-template-columns:38px minmax(0,1fr) auto}.chart-controls .chart-actions{gap:4px}.chart-controls .chart-actions .chart-icon{width:34px;height:34px;flex-basis:34px}.chart-controls #tokens{gap:4px}.chart-controls #tokens button{padding:6px 5px}}
+@media(max-width:360px){.chart-controls .chart-actions{grid-column:2/-1;grid-row:3;justify-self:end}.chart-controls #tokens{grid-column:2/-1}}
 </style></head><body><main class="shell chart-shell"><section class="panel">
       <div class="chart-controls">
         <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
         <div id="tokens" class="periods" aria-label="Token"></div>
         <div id="periods" class="periods" aria-label="Időtáv"></div>
-        <button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button>
+        <div class="chart-actions"><button id="zoomOut" class="chart-icon" type="button" aria-label="Távolítás" title="Távolítás"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7 10h6"/></svg></button><button id="zoomIn" class="chart-icon" type="button" aria-label="Nagyítás" title="Nagyítás"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button><button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></div>
       </div>
       <div id="priceCharts" class="price-charts"></div>
     </section>
-</main><script src="common.js?v=2.1"></script><script src="charts.js?v=2.1"></script></body></html>
+</main><script src="common.js?v=2.1"></script><script src="charts.js?v=2.2"></script></body></html>

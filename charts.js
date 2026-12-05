@@ -3,6 +3,13 @@ const periods={'5m':['5m',168],'15m':['15m',168],'1H':['1h',168],'4H':['4h',168]
 const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,'#2455d6']];
 const candleColors={up:{body:'#6abb70',edge:'#ffeb55'},down:{body:'#b32636',edge:'#ffa0a5'}};
 let selected='1H', token=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', generation=0;
+const levels=[42,84,168,336], mobile=matchMedia('(max-width: 600px) and (orientation: portrait)');
+let zoom=mobile.matches?1:2, cached=null, zoomChosen=false;
+const zin=document.getElementById('zoomIn'),zout=document.getElementById('zoomOut');
+function syncZoom(){zin.disabled=zoom===0;zout.disabled=zoom===levels.length-1;}
+function redraw(){syncZoom();if(cached)draw(cached,Math.min(levels[zoom],cached.length),periods[selected][0]);}
+function changeZoom(delta){zoomChosen=true;zoom=Math.max(0,Math.min(levels.length-1,zoom+delta));redraw();}
+zin.onclick=()=>changeZoom(-1);zout.onclick=()=>changeZoom(1);syncZoom();
 const root=document.getElementById('priceCharts');
 function buttons(id,keys,choose){const el=document.getElementById(id);for(const key of keys){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{choose(key);update();};el.append(b);}return el;}
 const tc=buttons('tokens',COINS.map(c=>c.ticker),k=>token=k), pc=buttons('periods',Object.keys(periods),k=>selected=k);
@@ -11,9 +18,9 @@ function draw(rows,count,interval){
  const all=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[7]}));
  if(all.length<count||all.some(p=>Object.values(p).some(v=>!Number.isFinite(v))||p.l<=0||p.h<Math.max(p.o,p.c)||p.l>Math.min(p.o,p.c)))throw Error('Hiányos gyertyaadatok');
  for(let i=0;i<all.length;i++)all[i].ma=averages.map(([n])=>i<n-1?null:all.slice(i-n+1,i+1).reduce((s,p)=>s+p.c,0)/n);
- const points=all.slice(-(matchMedia("(max-width: 600px) and (orientation: portrait)").matches?80:count)), first=points[0],last=points.at(-1),change=(last.c/first.o-1)*100;
+ const points=all.slice(-count), first=points[0],last=points.at(-1),change=(last.c/first.o-1)*100;
  const vals=points.flatMap(p=>[p.l,p.h,...p.ma.filter(v=>v!==null)]),lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.06,hi*.0001),min=lo-pad,max=hi+pad;
- const W=matchMedia("(max-width: 600px) and (orientation: portrait)").matches?420:1100,H=440,L=65,R=W-20,T=20,B=320,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(1,step*.65);
+ const W=matchMedia("(max-width: 600px) and (orientation: portrait)").matches?420:1100,H=440,L=65,R=W-20,T=20,B=320,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(.4,step*.65);
  const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>MA ${n}</span>`).join('');
  const grid=Array.from({length:6},(_,i)=>{const v=max-(max-min)*i/5,yy=y(v);return `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:4})}</text>`;}).join('');
  const candles=points.map((p,i)=>{const c=p.c>=p.o?candleColors.up:candleColors.down;return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c.edge}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c.body}" stroke="${c.edge}" stroke-width="0.8"/>`;}).join('');
@@ -28,6 +35,6 @@ function draw(rows,count,interval){
  svg.addEventListener('pointermove',inspect);svg.addEventListener('pointerdown',inspect);
  svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
-async function update(){const id=++generation,[interval,count]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${count+199}`);if(id===generation)draw(rows,count,interval);}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
-document.getElementById('refreshBtn').addEventListener('click',update);update();setInterval(update,REFRESH_MS);matchMedia("(max-width: 600px) and (orientation: portrait)").addEventListener("change",update);
+async function update(){cached=null;const id=++generation,[interval]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=535`);if(id===generation){cached=rows;redraw();}}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
+document.getElementById('refreshBtn').addEventListener('click',update);update();setInterval(update,REFRESH_MS);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?1:2;redraw();});
 })();
