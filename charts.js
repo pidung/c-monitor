@@ -4,7 +4,7 @@ const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,
 const candleColors={up:{body:'#6abb70',edge:'#ffeb55'},down:{body:'#b32636',edge:'#ffa0a5'}};
 let selected='1H', token=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', generation=0;
 const levels=[42,84,168,336], mobile=matchMedia('(max-width: 600px) and (orientation: portrait)');
-let zoom=mobile.matches?1:2, cached=null, zoomChosen=false;
+let zoom=mobile.matches?0:2, cached=null, zoomChosen=false;
 const zin=document.getElementById('zoomIn'),zout=document.getElementById('zoomOut');
 function syncZoom(){zin.disabled=zoom===0;zout.disabled=zoom===levels.length-1;}
 function redraw(){syncZoom();if(cached)draw(cached,Math.min(levels[zoom],cached.length),periods[selected][0]);}
@@ -47,5 +47,5 @@ function draw(rows,count,interval){
  svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
 async function update(){cached=null;const id=++generation,[interval]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000`);if(id===generation){cached=rows;redraw();}}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
-document.getElementById('refreshBtn').addEventListener('click',update);update();scheduleAlignedRefresh(update);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?1:2;redraw();});
+document.getElementById('refreshBtn').addEventListener('click',update);update();scheduleAlignedRefresh(update);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?0:2;redraw();});
 })();
