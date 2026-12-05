@@ -6,6 +6,12 @@
 @media(max-width:700px){.chart-controls{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.chart-controls #tokens{grid-column:2;justify-content:center}.chart-controls .chart-actions{grid-column:3;grid-row:1}.chart-controls #periods{grid-column:1/-1;grid-row:2;justify-content:center}}
 @media(max-width:700px){.chart-controls{grid-template-columns:38px minmax(0,1fr) auto}.chart-controls .chart-actions{gap:4px}.chart-controls .chart-actions .chart-icon{width:34px;height:34px;flex-basis:34px}.chart-controls #tokens{gap:4px}.chart-controls #tokens button{padding:5px}}
 @media(max-width:360px){.chart-controls .chart-actions{grid-column:2/-1;grid-row:3;justify-self:end}.chart-controls #tokens{grid-column:2/-1}}
+
+/* Compact chart frame on desktop and mobile. */
+.shell.chart-shell{width:calc(100% - 10px);max-width:none;padding:5px 0;margin:0 auto}
+.chart-shell .panel{padding:5px;margin:0}
+.chart-shell .chart-card{padding:5px}
+.chart-shell .price-charts{margin-top:5px}
 </style></head><body><main class="shell chart-shell"><section class="panel">
       <div class="chart-controls">
         <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
