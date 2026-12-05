@@ -12,7 +12,7 @@
 .chart-shell .panel{padding:5px;margin:0}
 .chart-shell .chart-card{padding:5px}
 .chart-shell .price-charts{margin-top:5px}
-</style></head><body><main class="shell chart-shell"><section class="panel">
+</style><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head><body><main class="shell chart-shell"><section class="panel">
       <div class="chart-controls">
         <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
         <div id="tokens" class="periods" aria-label="Token"></div>
@@ -21,4 +21,4 @@
       </div>
       <div id="priceCharts" class="price-charts"></div>
     </section>
-</main><script src="common.js?v=2.3"></script><script src="charts.js?v=2.6"></script></body></html>
+</main><script src="common.js?v=2.3"></script><script src="charts.js?v=2.6"></script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body></html>
