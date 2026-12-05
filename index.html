@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
   <title>Crypto Monitor – BTC · BNB · SOL</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1.2">
 </head>
 <body>
   <main class="shell">
@@ -39,9 +39,9 @@
     </section>
 
     <section class="panel">
-      <div class="section-heading chart-heading"><div><div class="eyebrow">BINANCE SPOT</div><h2>Árfolyamgrafikonok</h2></div><div id="periods" class="periods" aria-label="Időtáv"></div></div>
+      <div class="section-heading chart-heading"><div><div class="eyebrow">BINANCE SPOT</div><h2>Árfolyamgrafikon</h2></div><div id="tokens" class="periods" aria-label="Token"></div><div id="periods" class="periods" aria-label="Időtáv"></div></div>
       <div id="priceCharts" class="price-charts"></div>
-      <p class="fineprint">USDT-ben mért árfolyamok, helyi idő szerint. Az utolsó pont a még nyitott gyertya aktuális záróára.</p>
+      <p class="fineprint">USDT-ben mért árfolyamok, helyi idő szerint. Az utolsó gyertya még nyitott lehet. A mozgóátlagok egyszerű, záróár-alapú átlagok (SMA).</p>
     </section>
     <section class="panel">
       <div class="section-heading">
@@ -77,7 +77,7 @@
       <p>Az adatok tájékoztató jellegűek. API-korlátozás, hálózati hiba vagy szolgáltatói kiesés esetén átmenetileg hiányozhatnak.</p>
     </footer>
   </main>
-  <script src="app.js"></script>
-  <script src="charts.js"></script>
+  <script src="app.js?v=1.2"></script>
+  <script src="charts.js?v=1.2"></script>
 </body>
 </html>

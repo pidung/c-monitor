@@ -1,7 +1,7 @@
 const COINS = [
-  { symbol: "BTCUSDT", name: "Bitcoin", ticker: "BTC" },
+  { symbol: "BTCUSDT", name: "BTC", ticker: "BTC" },
   { symbol: "BNBUSDT", name: "BNB", ticker: "BNB" },
-  { symbol: "SOLUSDT", name: "Solana", ticker: "SOL" }
+  { symbol: "SOLUSDT", name: "SOL", ticker: "SOL" }
 ];
 const SPOT = "https://api.binance.com";
 const FUTURES = "https://fapi.binance.com";
@@ -64,7 +64,7 @@ function renderCoin(data) {
   const cvdClass = signedClass(data.cvd);
   const fundingClass = signedClass(data.funding);
   return `<article class="coin-card">
-    <div class="coin-head"><div><span class="coin-name">${data.name}</span><span class="symbol">${data.ticker}/USDT</span></div><span class="pill">Binance</span></div>
+    <div class="coin-head"><div><span class="coin-name">${data.name}</span></div><span class="pill">Binance</span></div>
     <div class="price">${fmtPrice(data.price)}</div>
     <div class="change ${changeClass}">${pct(data.change)} · 24 óra</div>
     <div class="metrics">

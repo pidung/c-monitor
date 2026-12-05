@@ -34,3 +34,6 @@ A legegyszerűbb VS Code Live Server bővítményével vagy egy helyi HTTP szerv
 
 ## v1.1
 Árfolyamgrafikonok: BTC, BNB, SOL; közös 1H/4H/24H/7D/30D választó. A charts.js fájlt is fel kell tölteni. A grafikon a Binance spot gyertyák záróárait mutatja, az utolsó gyertya még nyitott lehet. Az időtáv a gyertyák időrácsához igazodik.
+
+## v1.2
+Egyetlen gyertyagrafikon, BTC/BNB/SOL választó, kiemelt aktív gombok. SMA 8/13/21/50/200 a záróárakból, 199 előzetes gyertyával. A 200-as átlag a kiválasztott gyertya-intervallum 200 egységét jelenti. A még nyitott gyertya és az átlagai változhatnak. Frissítés: a ZIP öt fájljával írd felül a repository gyökerében lévő fájlokat.

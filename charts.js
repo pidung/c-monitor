@@ -1,22 +1,29 @@
 (() => {
-const periods = { '1H':['5m',12], '4H':['5m',48], '24H':['5m',288], '7D':['1h',168], '30D':['4h',180] };
-let selected='24H', generation=0;
-const controls=document.getElementById('periods'), root=document.getElementById('priceCharts');
-for(const key of Object.keys(periods)) { const b=document.createElement('button'); b.textContent=key; b.onclick=()=>{selected=key; update();}; controls.append(b); }
-const cards=COINS.map(c=>{const el=document.createElement('article');el.className='chart-card';el.innerHTML=`<h3>${c.ticker}/USDT</h3><div class="chart-result" aria-live="polite">Betöltés…</div>`;root.append(el);return el.querySelector('.chart-result');});
-function draw(el, rows){
- const points=rows.map(k=>({t:Math.min(Number(k[6])+1,Date.now()),v:Number(k[4])}));
- if(points.length<2 || points.some(p=>!Number.isFinite(p.v)||p.v<=0||!Number.isFinite(p.t))) throw Error('Hiányos adatok');
- const first=points[0],last=points.at(-1), change=(last.v/first.v-1)*100;
- const lo=Math.min(...points.map(p=>p.v)),hi=Math.max(...points.map(p=>p.v)),pad=Math.max((hi-lo)*.08,hi*.0001), min=lo-pad,max=hi+pad;
- const x=p=>70+ (p.t-first.t)/Math.max(1,last.t-first.t)*610, y=p=>16+(max-p.v)/(max-min)*160;
- const color=change>=0?'var(--green)':'var(--red)';
- const time=t=>new Date(t).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
- el.innerHTML=`<div class="chart-value">${fmtPrice(last.v)} <span class="${signedClass(change)}">${pct(change)}</span></div><svg viewBox="0 0 700 210" role="img" aria-label="Árfolyam időgrafikon" class="price-svg">${[0,1,2,3,4].map(i=>{const v=max-(max-min)*i/4, yy=16+i*40;return `<line x1="70" x2="680" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="64" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:2})}</text>`;}).join('')}<polyline points="${points.map(p=>`${x(p)},${y(p)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="70" y="200">${time(first.t)}</text><text x="680" y="200" text-anchor="end">${time(last.t)}</text><line class="cursor" y1="16" y2="176" stroke="var(--muted)" visibility="hidden"/><circle class="marker" r="4" fill="${color}" visibility="hidden"/></svg><div class="chart-detail">${time(last.t)} · ${fmtPrice(last.v)}</div>`;
- const svg=el.querySelector('svg'), cursor=svg.querySelector('.cursor'),marker=svg.querySelector('.marker'),detail=el.querySelector('.chart-detail');
- svg.addEventListener('pointermove',e=>{const rect=svg.getBoundingClientRect();const xx=(e.clientX-rect.left)*700/rect.width;const p=points.reduce((a,b)=>Math.abs(x(a)-xx)<Math.abs(x(b)-xx)?a:b);cursor.setAttribute('x1',x(p));cursor.setAttribute('x2',x(p));marker.setAttribute('cx',x(p));marker.setAttribute('cy',y(p));cursor.setAttribute('visibility','visible');marker.setAttribute('visibility','visible');detail.textContent=time(p.t)+' · '+fmtPrice(p.v);});
- svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');marker.setAttribute('visibility','hidden');detail.textContent=time(last.t)+' · '+fmtPrice(last.v);});
+const periods={'1H':['5m',12],'4H':['5m',48],'24H':['5m',288],'7D':['1h',168],'30D':['4h',180]};
+const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,'#2455d6']];
+let selected='24H', token='BTC', generation=0;
+const root=document.getElementById('priceCharts');
+function buttons(id,keys,choose){const el=document.getElementById(id);for(const key of keys){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{choose(key);update();};el.append(b);}return el;}
+const tc=buttons('tokens',COINS.map(c=>c.ticker),k=>token=k), pc=buttons('periods',Object.keys(periods),k=>selected=k);
+const time=t=>new Date(t).toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+function draw(rows,count,interval){
+ const all=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));
+ if(all.length<count+199||all.some(p=>Object.values(p).some(v=>!Number.isFinite(v))||p.l<=0||p.h<Math.max(p.o,p.c)||p.l>Math.min(p.o,p.c)))throw Error('Hiányos gyertyaadatok');
+ for(let i=0;i<all.length;i++)all[i].ma=averages.map(([n])=>i<n-1?null:all.slice(i-n+1,i+1).reduce((s,p)=>s+p.c,0)/n);
+ const points=all.slice(-count), first=points[0],last=points.at(-1),change=(last.c/first.o-1)*100;
+ const vals=points.flatMap(p=>[p.l,p.h,...p.ma.filter(v=>v!==null)]),lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.06,hi*.0001),min=lo-pad,max=hi+pad;
+ const W=1100,H=440,L=88,R=1080,T=20,B=400,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(1,step*.65);
+ const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>MA ${n}</span>`).join('');
+ const grid=Array.from({length:6},(_,i)=>{const v=max-(max-min)*i/5,yy=y(v);return `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:4})}</text>`;}).join('');
+ const candles=points.map((p,i)=>{const c=p.c>=p.o?'var(--green)':'var(--red)';return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c}"/>`;}).join('');
+ const lines=averages.map(([n,c],j)=>`<polyline points="${points.map((p,i)=>`${x(i)},${y(p.ma[j])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('');
+ const ticks=Array.from({length:5},(_,i)=>{const j=Math.round(i*(points.length-1)/4);return `<text x="${x(j)}" y="425" text-anchor="${i===0?'start':i===4?'end':'middle'}">${time(points[j].t)}</text>`;}).join('');
+ root.innerHTML=`<article class="chart-card"><h3>${token} · ${interval} gyertyák · ${selected}</h3><div class="chart-value">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div><div class="ma-legend">${legend}</div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}${ticks}<line class="cursor" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div></article>`;
+ const svg=root.querySelector('svg'),cursor=svg.querySelector('.cursor'),detail=root.querySelector('.chart-detail');
+ function show(i){const p=points[i];detail.textContent=`${time(p.t)} · Nyitó: ${fmtPrice(p.o)} · Maximum: ${fmtPrice(p.h)} · Minimum: ${fmtPrice(p.l)} · Záró: ${fmtPrice(p.c)} | `+averages.map(([n],j)=>`MA ${n}: ${fmtPrice(p.ma[j])}`).join(' · ');}
+ svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(points.length-1,Math.floor((xx-L)/step)));cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');show(i);});
+ svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
-async function update(){const id=++generation;const [interval,count]=periods[selected];for(const b of controls.children)b.setAttribute('aria-pressed',String(b.textContent===selected));await Promise.all(COINS.map(async(c,i)=>{const el=cards[i];el.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${c.symbol}&interval=${interval}&limit=${count+1}`);if(id!==generation)return;draw(el,rows);}catch(e){if(id===generation)el.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}));}
+async function update(){const id=++generation,[interval,count]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${count+199}`);if(id===generation)draw(rows,count,interval);}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
 document.getElementById('refreshBtn').addEventListener('click',update);update();setInterval(update,REFRESH_MS);
 })();
