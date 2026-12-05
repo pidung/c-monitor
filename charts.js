@@ -1,7 +1,7 @@
 (() => {
 const periods={'1H':['5m',12],'4H':['5m',48],'24H':['5m',288],'7D':['1h',168],'30D':['4h',180]};
 const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,'#2455d6']];
-let selected='24H', token='BTC', generation=0;
+let selected='24H', token='SOL', generation=0;
 const root=document.getElementById('priceCharts');
 function buttons(id,keys,choose){const el=document.getElementById(id);for(const key of keys){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{choose(key);update();};el.append(b);}return el;}
 const tc=buttons('tokens',COINS.map(c=>c.ticker),k=>token=k), pc=buttons('periods',Object.keys(periods),k=>selected=k);
