@@ -17,24 +17,31 @@ const time=t=>new Date(t).toLocaleString('hu-HU',{year:'numeric',month:'2-digit'
 function draw(rows,count,interval){
  const all=rows.map(k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[7]}));
  if(all.length<count||all.some(p=>Object.values(p).some(v=>!Number.isFinite(v))||p.l<=0||p.h<Math.max(p.o,p.c)||p.l>Math.min(p.o,p.c)))throw Error('Hiányos gyertyaadatok');
- for(let i=0;i<all.length;i++)all[i].ma=averages.map(([n])=>i<n-1?null:all.slice(i-n+1,i+1).reduce((s,p)=>s+p.c,0)/n);
+ // Seed each EMA with the first n closes, then apply exponential weighting.
+ const ema=averages.map(()=>null);
+ for(let i=0;i<all.length;i++)all[i].ma=averages.map(([n],j)=>{
+  if(i<n-1)return null;
+  if(i===n-1)ema[j]=all.slice(0,n).reduce((sum,p)=>sum+p.c,0)/n;
+  else ema[j]+=(2/(n+1))*(all[i].c-ema[j]);
+  return ema[j];
+ });
  const points=all.slice(-count), first=points[0],last=points.at(-1),change=(last.c/first.o-1)*100;
  const vals=points.flatMap(p=>[p.l,p.h,...p.ma.filter(v=>v!==null)]),lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max((hi-lo)*.06,hi*.0001),min=lo-pad,max=hi+pad;
  const W=matchMedia("(max-width: 600px) and (orientation: portrait)").matches?420:1100,H=440,L=65,R=W-20,T=20,B=320,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(.4,step*.65);
- const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>MA ${n}</span>`).join('');
+ const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>EMA ${n}</span>`).join('');
  const grid=Array.from({length:6},(_,i)=>{const v=max-(max-min)*i/5,yy=y(v);return `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:4})}</text>`;}).join('');
  const candles=points.map((p,i)=>{const c=p.c>=p.o?candleColors.up:candleColors.down;return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c.edge}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c.body}" stroke="${c.edge}" stroke-width="0.8"/>`;}).join('');
  const vmax=Math.max(1,...points.map(p=>p.v));
  const volumes=points.map((p,i)=>`<rect x="${x(i)-bw/2}" y="${400-60*p.v/vmax}" width="${bw}" height="${60*p.v/vmax}" fill="${p.c>=p.o?candleColors.up.body:candleColors.down.body}"/>`).join('');
  const lines=averages.map(([n,c],j)=>`<polyline points="${points.map((p,i)=>p.ma[j]===null?null:`${x(i)},${y(p.ma[j])}`).filter(Boolean).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('');
  const ticks=Array.from({length:W<600?3:5},(_,i)=>{const j=Math.round(i*(points.length-1)/(W<600?2:4));return `<text x="${x(j)}" y="425" text-anchor="${i===0?'start':i===(W<600?2:4)?'end':'middle'}">${time(points[j].t)}</text>`;}).join('');
- root.innerHTML=`<article class="chart-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div class="chart-value" style="margin:0;white-space:nowrap">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div><div class="ma-legend" style="margin:0 0 0 auto;justify-content:flex-end">${legend}</div></div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}<line x1="${L}" x2="${R}" y1="330" y2="330" stroke="var(--line)"/><text x="${L}" y="335">Volume (USDT)</text>${volumes}${ticks}<line class="cursor" y1="${T}" y2="400" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div></article>`;
+ root.innerHTML=`<article class="chart-card"><div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div class="chart-value" style="margin:0;white-space:nowrap">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div></div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}<line x1="${L}" x2="${R}" y1="330" y2="330" stroke="var(--line)"/><text x="${L}" y="335">Volume (USDT)</text>${volumes}${ticks}<line class="cursor" y1="${T}" y2="400" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div><div class="ma-legend" style="margin:5px 0 0;justify-content:flex-end;flex-wrap:wrap">${legend}</div></article>`;
  const svg=root.querySelector('svg'),cursor=svg.querySelector('.cursor'),detail=root.querySelector('.chart-detail');
- function show(i){const p=points[i];detail.textContent=`${time(p.t)} · Nyitó: ${fmtPrice(p.o)} · Maximum: ${fmtPrice(p.h)} · Minimum: ${fmtPrice(p.l)} · Záró: ${fmtPrice(p.c)} · Volume: ${p.v.toLocaleString('en-US',{maximumFractionDigits:0})} USDT | `+averages.map(([n],j)=>`MA ${n}: ${p.ma[j]===null?'—':fmtPrice(p.ma[j])}`).join(' · ');}
+ function show(i){const p=points[i];detail.textContent=`${time(p.t)} · Nyitó: ${fmtPrice(p.o)} · Maximum: ${fmtPrice(p.h)} · Minimum: ${fmtPrice(p.l)} · Záró: ${fmtPrice(p.c)} · Volume: ${p.v.toLocaleString('en-US',{maximumFractionDigits:0})} USDT | `+averages.map(([n],j)=>`EMA ${n}: ${p.ma[j]===null?'—':fmtPrice(p.ma[j])}`).join(' · ');}
  function inspect(e){const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(points.length-1,Math.floor((xx-L)/step)));cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');show(i);}
  svg.addEventListener('pointermove',inspect);svg.addEventListener('pointerdown',inspect);
  svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');show(points.length-1);});show(points.length-1);
 }
-async function update(){cached=null;const id=++generation,[interval]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=535`);if(id===generation){cached=rows;redraw();}}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
+async function update(){cached=null;const id=++generation,[interval]=periods[selected],symbol=COINS.find(c=>c.ticker===token).symbol;for(const [el,key] of [[tc,token],[pc,selected]])for(const b of el.children)b.setAttribute('aria-pressed',String(b.textContent===key));root.textContent='Betöltés…';try{const rows=await getJSON(`${SPOT}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=1000`);if(id===generation){cached=rows;redraw();}}catch(e){if(id===generation)root.textContent='Az árfolyamadatok nem elérhetők. '+e.message;}}
 document.getElementById('refreshBtn').addEventListener('click',update);update();scheduleAlignedRefresh(update);mobile.addEventListener("change",()=>{if(!zoomChosen)zoom=mobile.matches?1:2;redraw();});
 })();
