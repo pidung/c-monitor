@@ -75,5 +75,24 @@ async function refresh() {
  $("connectionText").textContent=good.length===3?'Adatkapcsolat rendben':'Részleges adatkapcsolat'; $("connectionDot").className='dot '+(good.length===3?'good':'bad');
  } finally {button.disabled=false;}
 }
-async function refreshFear(){const el=$('fearCard');try{const d=(await getJSON('https://api.alternative.me/fng/?limit=1')).data[0];const v=Number(d.value);if(!Number.isFinite(v)||v<0||v>100)throw Error('Érvénytelen index');el.querySelector('.fear-value').textContent=v+' / 100';el.querySelector('.fear-label').textContent=d.value_classification;el.querySelector('progress').value=v;el.querySelector('.fear-date').textContent=new Date(Number(d.timestamp)*1000).toLocaleDateString('hu-HU');}catch{el.querySelector('.fear-label').textContent='Adat nem elérhető';}}
+async function refreshFear() {
+  const el = $('fearCard');
+  try {
+    const response = await getJSON('https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest');
+    const d = response.data;
+    const v = Number(d.value);
+    if (d.value == null || !Number.isFinite(v) || v < 0 || v > 100) throw Error('Érvénytelen index');
+    el.querySelector('.fear-value').textContent = v + ' / 100';
+    el.querySelector('.fear-label').textContent = d.value_classification || '—';
+    el.querySelector('progress').value = v;
+    const date = new Date(d.update_time || d.timestamp || '');
+    el.querySelector('.fear-date').textContent = Number.isFinite(date.getTime()) ? date.toLocaleString('hu-HU') : '';
+  } catch (error) {
+    el.querySelector('.fear-value').textContent = '—';
+    el.querySelector('.fear-label').textContent = 'CMC adat nem elérhető';
+    el.querySelector('progress').removeAttribute('value');
+    el.querySelector('.fear-date').textContent = '';
+    console.warn('CoinMarketCap Fear & Greed:', error);
+  }
+}
 $("refreshBtn").addEventListener("click",refresh);refresh();setInterval(refresh,REFRESH_MS);
