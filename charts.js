@@ -1,6 +1,7 @@
 (() => {
 const periods={'5m':['5m',168],'15m':['15m',168],'1H':['1h',168],'4H':['4h',168],'1D':['1d',168],'1W':['1w',168]};
 const averages=[[8,'#ffffff'],[13,'#ffdf00'],[21,'#ff4040'],[50,'#66ccff'],[200,'#2455d6']];
+const candleColors={up:{body:'#6abb70',edge:'#ffeb55'},down:{body:'#b32636',edge:'#ffa0a5'}};
 let selected='1H', token='SOL', generation=0;
 const root=document.getElementById('priceCharts');
 function buttons(id,keys,choose){const el=document.getElementById(id);for(const key of keys){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{choose(key);update();};el.append(b);}return el;}
@@ -15,9 +16,9 @@ function draw(rows,count,interval){
  const W=1100,H=550,L=88,R=1080,T=20,B=400,step=(R-L)/points.length,x=i=>L+(i+.5)*step,y=v=>T+(max-v)/(max-min)*(B-T),bw=Math.max(1,step*.65);
  const legend=averages.map(([n,c])=>`<span><i style="background:${c}"></i>MA ${n}</span>`).join('');
  const grid=Array.from({length:6},(_,i)=>{const v=max-(max-min)*i/5,yy=y(v);return `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${v.toLocaleString('en-US',{maximumFractionDigits:4})}</text>`;}).join('');
- const candles=points.map((p,i)=>{const c=p.c>=p.o?'var(--green)':'var(--red)';return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c}"/>`;}).join('');
+ const candles=points.map((p,i)=>{const c=p.c>=p.o?candleColors.up:candleColors.down;return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(p.h)}" y2="${y(p.l)}" stroke="${c.edge}"/><rect x="${x(i)-bw/2}" y="${Math.min(y(p.o),y(p.c))}" width="${bw}" height="${Math.max(1,Math.abs(y(p.o)-y(p.c)))}" fill="${c.body}" stroke="${c.edge}" stroke-width="0.8"/>`;}).join('');
  const vmax=Math.max(1,...points.map(p=>p.v));
- const volumes=points.map((p,i)=>`<rect x="${x(i)-bw/2}" y="${510-90*p.v/vmax}" width="${bw}" height="${90*p.v/vmax}" fill="${p.c>=p.o?'var(--green)':'var(--red)'}"/>`).join('');
+ const volumes=points.map((p,i)=>`<rect x="${x(i)-bw/2}" y="${510-90*p.v/vmax}" width="${bw}" height="${90*p.v/vmax}" fill="${p.c>=p.o?candleColors.up.body:candleColors.down.body}"/>`).join('');
  const lines=averages.map(([n,c],j)=>`<polyline points="${points.map((p,i)=>p.ma[j]===null?null:`${x(i)},${y(p.ma[j])}`).filter(Boolean).join(' ')}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('');
  const ticks=Array.from({length:5},(_,i)=>{const j=Math.round(i*(points.length-1)/4);return `<text x="${x(j)}" y="535" text-anchor="${i===0?'start':i===4?'end':'middle'}">${time(points[j].t)}</text>`;}).join('');
  root.innerHTML=`<article class="chart-card"><h3>${token} · ${interval} gyertyák · ${points.length} db</h3><div class="chart-value">${fmtPrice(last.c)} <span class="${signedClass(change)}">${pct(change)}</span></div><div class="ma-legend">${legend}</div><svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${token} gyertyagrafikon">${grid}${candles}${lines}<line x1="${L}" x2="${R}" y1="410" y2="410" stroke="var(--line)"/><text x="${L}" y="415">Volume (USDT)</text>${volumes}${ticks}<line class="cursor" y1="${T}" y2="510" stroke="var(--muted)" stroke-dasharray="4 4" visibility="hidden"/></svg><div class="chart-detail"></div></article>`;
