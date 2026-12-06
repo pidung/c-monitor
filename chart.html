@@ -3,10 +3,18 @@
 .chart-controls .chart-icon,#drawingTools .chart-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #456184;border-radius:9px;background:#203653;color:var(--text);text-decoration:none}
 .chart-controls .chart-icon:hover,#drawingTools .chart-icon:hover{background:#2a4669}
 .chart-actions{display:flex;gap:6px;align-items:center}.chart-icon:disabled{opacity:.35;cursor:default}.chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:700px){.chart-controls{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.chart-controls #tokens{grid-column:2;justify-content:center}.chart-controls .chart-actions{grid-column:3;grid-row:1}.chart-controls #periods{grid-column:1/-1;grid-row:2;justify-content:center}}
-@media(max-width:700px){.chart-controls{grid-template-columns:38px minmax(0,1fr) auto}.chart-controls .chart-actions{gap:4px}.chart-controls .chart-actions .chart-icon{width:34px;height:34px;flex-basis:34px}.chart-controls #tokens{gap:4px}.chart-controls #tokens button{padding:5px}}
-@media(max-width:440px){.chart-controls .chart-actions{grid-column:2/-1;grid-row:3;justify-self:end}.chart-controls #tokens{grid-column:2/-1}}
 
+@media (max-width:700px), (pointer:coarse){
+.chart-controls{display:grid;grid-template-columns:clamp(28px,9vw,38px) minmax(0,1fr) auto;gap:4px;align-items:center}
+.chart-controls > a.chart-icon{grid-column:1;grid-row:1}
+.chart-controls #tokens{grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;justify-content:center;gap:3px;min-width:0;margin:0}
+.chart-controls #tokens button{flex:1 1 0;min-width:0;padding:5px 1px;font-size:clamp(10px,3.2vw,14px);white-space:nowrap}
+.chart-controls .chart-actions{grid-column:3;grid-row:1;justify-self:end;gap:3px}
+.chart-controls .chart-icon{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px);flex-basis:clamp(28px,9vw,38px)}
+.chart-controls .chart-icon svg{width:19px;height:19px}
+.chart-controls #periods{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;margin:0}
+.chart-controls #periods button{min-width:0;padding:5px 7px;font-size:clamp(11px,3.4vw,14px)}
+}
 #drawingTools .chart-icon[aria-pressed="true"]{background:#315b80;border-color:#66ccff;color:#fff}
 #drawingTools .chart-icon svg{stroke-width:2}
 /* Compact chart frame on desktop and mobile. */
