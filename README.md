@@ -1,2 +1,2 @@
-# Crypto Monitor v2.1
-Másold mind a hét fájlt a GitHub repository gyökerébe. Az index.html az áttekintő, chart.html?symbol=SOL a grafikon. A common.js közös segédfüggvényeket tartalmaz. Binance spot és futures, valamint CoinMarketCap Fear & Greed (közvetlen publikus API, élő CORS ellenőrzés szükséges; hiba esetén nincs helyettesítő index). Frissítés 5 percenként. Asztali és fekvő nézetben 168, keskeny álló mobilnézetben 80 gyertya, a mozgóátlagokhoz 367 gyertya lekérése. SMA 8/13/21/50/200. Nincs API-kulcs vagy backend.
+# Crypto Monitor
+Saját megoldás árfolyamok és grafikonok megjelenítésére.
