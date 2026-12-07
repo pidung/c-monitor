@@ -10,12 +10,11 @@
     .quote-card .change.positive { color: #00e676; }
     .quote-card .change.negative { color: #ff5252; }
     .quote-card .change.neutral { color: #ffffff; }
-    @media (max-width: 560px) {
-      .toolbar { flex-direction: row; align-items: center; justify-content: space-between; gap: 5px; }
-      .toolbar-actions { width: auto; flex: 0 0 auto; justify-content: flex-end; margin-left: auto; }
-      #refreshBtn { white-space: nowrap; }
-    }
-  </style>
+  
+    @media (max-width:560px){.toolbar{flex-direction:row;align-items:center;justify-content:space-between;gap:5px}.toolbar-actions{width:auto;flex:0 0 auto;justify-content:flex-end;margin-left:auto}#refreshBtn{white-space:nowrap}}
+    #coinGrid{grid-template-columns:minmax(0,1fr);max-width:none}
+    .oi-chart{margin:12px 0 16px;min-width:0}.oi-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.oi-periods{display:flex;gap:4px}.oi-periods button{padding:5px 10px}.oi-periods button[aria-pressed=true]{color:#66ccff;border-color:#66ccff}.oi-values{display:flex;flex-wrap:wrap;gap:12px 30px;margin:10px 0;font-size:14px}.oi-blue{color:#66ccff}.oi-yellow{color:#ffdf00}.oi-svg{display:block;width:100%;height:clamp(210px,25vw,340px);touch-action:pan-y}.oi-note{font-size:12px;color:#a2afbf}.oi-chart .oi-status{min-height:1em}.oi-chart svg text{font-family:inherit;font-size:11px}
+    </style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
   <main class="shell">
@@ -51,26 +50,12 @@
     <section class="panel">
       <div class="section-heading">
         <div>
-          <div class="eyebrow">PIACI HELYZET</div>
-          <h2>Mit mutatnak együtt a mutatók?</h2>
-        </div>
-        <span class="muted small">Automatikus, szabályalapú összefoglaló</span>
-      </div>
-      <div id="marketSummary" class="summary-grid">
-        <div class="summary-item">Az adatok betöltése után jelenik meg.</div>
-      </div>
-      <p class="fineprint">Ez indikátor-alapú megfigyelés, nem vételi vagy eladási jelzés. A rövid időszakos adatok zajosak lehetnek.</p>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading">
-        <div>
           <div class="eyebrow">MUTATÓK ÉRTELMEZÉSE</div>
           <h2>Mit érdemes nézni?</h2>
         </div>
       </div>
       <div class="explain-grid">
-        <div><h3>Open Interest (OI)</h3><p>A nyitott futures pozíciók összesített névértéke. Csökkenése pozíciózárásra, növekedése új pozíciók épülésére utalhat. Önmagában nem mondja meg, hogy a piac nettó long vagy short.</p></div>
+        <div style="grid-column:1/-1"><h3>Open Interest (OI) és árfolyam</h3><p>A világoskék görbe a Binance USDT-M perpetual kontraktus nyitott állományát mutatja tokenben (bal skála), a sárga a spot árfolyamot USDT-ben (jobb skála). Az OI tokenben mért változását nem torzítja az árfolyam változása. A szaggatott vonalak a látható időszak OI-minimumát és maximumát jelölik. A kurzorral vagy érintéssel azonos időponthoz tartozó értékek olvashatók le.</p><p><strong>Ár ↑ / OI ↑:</strong> növekvő kitettség emelkedő ár mellett, a trend erősödésére utalhat. <strong>Ár ↓ / OI ↑:</strong> növekvő kitettség eső ár mellett, fokozódó eladói nyomásra utalhat. <strong>Ár ↑ / OI ↓:</strong> shortzárások is állhatnak mögötte. <strong>Ár ↓ / OI ↓:</strong> longzárások vagy likvidálások is állhatnak mögötte.</p><p>Válts 24 óráról 7, majd 30 napra: a rövid távú mozgást mindig a hosszabb trendhez viszonyítsd. A minimumhoz vagy maximumhoz közeli OI önmagában nem vételi vagy eladási jelzés. Minden nyitott kontraktusnak van long és short oldala; az OI nem mutatja meg, melyik oldal kezdeményezte a változást. A két külön skála miatt a görbék metszése és meredekségének nagysága nem értelmezhető közvetlenül. A funding és a CVD segíthet az értelmezésben. Az adatok csak a Binance piacát fedik le.</p></div>
         <div><h3>Funding rate</h3><p>A perpetual futures long és short pozíciói közötti időszakos finanszírozási ráta. Pozitív érték általában a long oldal túlsúlyos keresletét, negatív érték a short oldalét jelzi.</p></div>
         <div><h3>Spot CVD (24h becslés)</h3><p>A Binance spot 5 perces gyertyáinak taker vételi és eladási forgalmából számított különbség. Pozitív: agresszív vevői fölény; negatív: agresszív eladói fölény. Nem a teljes piacot méri.</p></div>
         <div><h3>Árfolyamváltozás</h3><p>A Binance spot 24 órás változása. Mindig együtt érdemes értelmezni az OI, a funding és a spot forgalom alakulásával.</p></div>
@@ -83,6 +68,6 @@
     </footer>
   </main>
   <script src="common.js?v=2.3"></script>
-  <script src="app.js?v=2.4"></script>
+  <script src="app.js?v=4.16"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
