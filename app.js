@@ -1,3 +1,4 @@
+const fundColor = v => v>0?"#6abb70":v<0?"#b32636":"#ffffff";
 async function loadCoin(coin, tickerPromise) {
   const [ticker, premium, oi, klines] = await Promise.all([
     tickerPromise,
@@ -102,7 +103,7 @@ async function initOI(data,version){
  const el=document.querySelector(`[data-oi="${data.ticker}"]`);if(!el)return;
  let period=oiSelections.shared||'30d',request=0;
  const cache=histories; const alive=()=>el.isConnected&&version===renderVersion;
- el.innerHTML=`<div class="oi-header"><div class="oi-periods" aria-label="Token választása">${COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><div class="oi-periods">${Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('')}</div></div><div class="oi-values"><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span>Funding: <strong data-funding>${fundPct(data.funding)}</strong></span><span class="oi-note" data-time>Aktuális érték</span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg><div class="oi-note"><span class="oi-blue">— Open Interest (${data.ticker})</span> · <span class="oi-yellow">— Spot árfolyam (USDT)</span> · Szaggatott: OI min/max · Oszlopok: Funding Rate</div><div class="oi-note" data-fund-detail></div>`;
+ el.innerHTML=`<div class="oi-header"><div class="oi-periods" aria-label="Token választása">${COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><div class="oi-periods">${Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('')}</div></div><div class="oi-values"><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span data-funding-label style="color:${fundColor(data.funding)}">Funding: <strong data-funding>${fundPct(data.funding)}</strong></span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg><div class="oi-note"><span class="oi-blue">— Open Interest (${data.ticker})</span> · <span class="oi-yellow">— Spot árfolyam (USDT)</span> · Szaggatott: OI min/max · Oszlopok: Funding Rate</div>`;
  const svg=el.querySelector('svg'),status=el.querySelector('.oi-status');let points=[],selected=-1,funding=[];const fundStatus=el.querySelector('.fund-status');
  function paint(){
   if(!alive()||points.length<2)return;
@@ -130,12 +131,12 @@ async function initOI(data,version){
   if(selected>=0)fo+=line(x(p.t),B,x(p.t),FB,'#b9c9dc','stroke-dasharray="3 3"');
   svg.innerHTML=out+(funding.length?fo:'');
   const f=funding.filter(f=>f.t<=p.t).at(-1);
-  el.querySelector('[data-funding]').textContent=selected<0?fundPct(data.funding):f?fundPct(f.rate):'—';
-  el.querySelector('[data-fund-detail]').textContent=f?`Utolsó elszámolás: ${fundPct(f.rate)} · ${new Date(f.t).toLocaleString('hu-HU')}`:'Nincs elszámolási adat a kiválasztott időpontig.';
+  const rate=selected<0?data.funding:f?f.rate:NaN;
+  el.querySelector('[data-funding]').textContent=fundPct(rate);
+  el.querySelector('[data-funding-label]').style.color=fundColor(rate);
   el.querySelector('[data-amount]').textContent=compactOI(p.oi)+' '+data.ticker;
   el.querySelector('[data-notional]').textContent='('+fmtMoney(p.value).replace(/^\+/, '')+')';
   el.querySelector('[data-price]').textContent=fmtPrice(p.price);
-  el.querySelector('[data-time]').textContent=new Date(p.t).toLocaleString('hu-HU');
  }
  async function load(p){
   period=p;oiSelections.shared=p;const id=++request;selected=-1;points=[];funding=[];svg.innerHTML='';fundStatus.textContent='Funding adatok betöltése…';fundStatus.classList.remove('oi-error');status.classList.remove('oi-error');status.textContent='Historikus adatok betöltése…';
@@ -144,7 +145,7 @@ async function initOI(data,version){
    if(id!==request||!alive())return;points=rows;status.textContent=`${new Date(rows[0].t).toLocaleString('hu-HU')} – ${new Date(rows.at(-1).t).toLocaleString('hu-HU')} · ${oiPeriods[p].interval} mintavétel`;paint();
    try{const fk=key+':fund';let fr=cache.get(fk);if(!fr){const start=rows[0].t,end=rows.at(-1).t;const raw=await getJSON(`${FUTURES}/fapi/v1/fundingRate?symbol=${data.symbol}&startTime=${start}&endTime=${end}&limit=1000`);fr=raw.filter(f=>f.fundingRate!=null&&f.fundingRate!=='').map(f=>({t:Number(f.fundingTime),rate:Number(f.fundingRate)*100})).filter(f=>Number.isFinite(f.t)&&Number.isFinite(f.rate)&&f.t>=start&&f.t<=end).sort((a,b)=>a.t-b.t);cache.set(fk,fr);}if(id!==request||!alive())return;funding=fr;fundStatus.textContent=fr.length?'Tényleges elszámolások · '+fr.length+' adatpont':'Nincs elszámolás ebben az időszakban.';paint();}catch(e){if(id!==request||!alive())return;fundStatus.textContent='A historikus funding adatok nem elérhetők.';fundStatus.classList.add('oi-error');console.warn('Funding history',e);}
 
-  }catch(e){if(id!==request||!alive())return;status.textContent='Az OI grafikon adatai nem elérhetők. Próbálj másik időtávot vagy frissíts.';status.classList.add('oi-error');fundStatus.textContent='Az időtengely nem elérhető.';el.querySelector('[data-amount]').textContent='—';el.querySelector('[data-notional]').textContent='';el.querySelector('[data-price]').textContent='—';el.querySelector('[data-time]').textContent='';console.warn('OI history',data.symbol,e);}
+  }catch(e){if(id!==request||!alive())return;status.textContent='Az OI grafikon adatai nem elérhetők. Próbálj másik időtávot vagy frissíts.';status.classList.add('oi-error');fundStatus.textContent='Az időtengely nem elérhető.';el.querySelector('[data-amount]').textContent='—';el.querySelector('[data-notional]').textContent='';el.querySelector('[data-price]').textContent='—';console.warn('OI history',data.symbol,e);}
  }
  el.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>load(b.dataset.period)));
  function inspect(e){if(points.length<2)return;const rect=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rect.left-52)/(rect.width-124))),t=points[0].t+f*(points.at(-1).t-points[0].t);selected=points.reduce((best,p,i)=>Math.abs(p.t-t)<Math.abs(points[best].t-t)?i:best,0);paint();}
