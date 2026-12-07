@@ -13,7 +13,7 @@
   
     @media (max-width:560px){.toolbar{flex-direction:row;align-items:center;justify-content:space-between;gap:5px}.toolbar-actions{width:auto;flex:0 0 auto;justify-content:flex-end;margin-left:auto}#refreshBtn{white-space:nowrap}}
     #coinGrid{grid-template-columns:minmax(0,1fr);max-width:none}
-    .oi-chart{margin:12px 0 16px;min-width:0}.oi-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.oi-periods{display:flex;gap:4px}.oi-periods button{padding:5px 10px}.oi-periods button[aria-pressed=true]{color:#66ccff;border-color:#66ccff}.oi-values{display:flex;flex-wrap:wrap;gap:12px 30px;margin:10px 0;font-size:14px}.oi-blue{color:#66ccff}.oi-yellow{color:#ffdf00}.oi-svg{display:block;width:100%;height:clamp(210px,25vw,340px);touch-action:pan-y}.oi-note{font-size:12px;color:#a2afbf}.oi-chart .oi-status{min-height:1em}.oi-chart svg text{font-family:inherit;font-size:11px}
+    .oi-chart{margin:0 0 16px;min-width:0}.oi-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.oi-periods{display:flex;gap:4px}.oi-periods button{padding:5px 10px}.oi-periods button[aria-pressed=true]{color:#66ccff;border-color:#66ccff}.oi-values{display:flex;flex-wrap:wrap;gap:12px 30px;margin:10px 0;font-size:14px}.oi-blue{color:#66ccff}.oi-yellow{color:#ffdf00}.oi-svg{display:block;width:100%;height:clamp(210px,25vw,340px);touch-action:pan-y}.oi-note{font-size:12px;color:#a2afbf}.oi-chart .oi-status{min-height:1em}.oi-chart svg text{font-family:inherit;font-size:11px}
     .fund-svg{display:block;width:100%;height:clamp(125px,12vw,180px);touch-action:pan-y}.fund-header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.fund-status{min-height:1em}.oi-chart .fund-svg text{font-size:11px}
 .oi-svg{height:clamp(340px,37vw,520px)}.oi-header{flex-wrap:nowrap}.oi-header .oi-periods{min-width:0}.oi-header .oi-periods button{white-space:nowrap}.oi-chart{border:1px solid #34455b;border-radius:8px;padding:8px}.oi-chart svg text{font-size:11px}
 @media(max-width:700px){.oi-chart{padding:3px}.oi-header{gap:4px}.oi-header .oi-periods{gap:2px}.oi-header .oi-periods button{padding:4px 5px;font-size:11px;min-width:0}.oi-svg{height:340px}.oi-chart svg text{font-size:10px}.oi-values{gap:4px 10px;font-size:12px}}
@@ -43,7 +43,6 @@
     </section>
 
     <section class="price-grid" id="priceGrid" aria-label="Árfolyamok és piaci hangulat"><a class="coin-card quote-card" href="chart.html?symbol=BTC" id="quoteBTC"><strong>BTC</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=BNB" id="quoteBNB"><strong>BNB</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=SOL" id="quoteSOL"><strong>SOL</strong><div class="price">—</div><div class="change">—</div></a><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
-    <h2 class="metrics-heading">Piaci mutatók</h2>
     <section class="coin-grid" id="coinGrid" aria-live="polite">
       <article class="coin-card skeleton"></article>
     </section>
@@ -69,6 +68,6 @@
     </footer>
   </main>
   <script src="common.js?v=2.3"></script>
-  <script src="app.js?v=4.18"></script>
+  <script src="app.js?v=4.19"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>

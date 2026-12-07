@@ -36,7 +36,6 @@ function renderCoin(data) {
   const cvdClass = signedClass(data.cvd);
   const fundingClass = signedClass(data.funding);
   return `<article class="coin-card">
-    <div class="coin-head"><div><span class="coin-name">${data.name}</span></div><span class="pill">Binance</span></div>
     <section class="oi-chart" data-oi="${data.ticker}"></section>
     <div class="metrics">
       ${metric("Funding rate", fundPct(data.funding), "Aktuális periódus", fundingClass)}
