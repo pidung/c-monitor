@@ -47,7 +47,7 @@ function renderCoin(data) {
   </article>`;
 }
 const fundPct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(4)+'%':'—';
-let activeToken='SOL', coinResults=new Map(), renderVersion=0;
+let activeToken=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', coinResults=new Map(), renderVersion=0;
 const histories=new Map();
 function showToken(){
  const version=++renderVersion;
