@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Crypto Monitor – BTC · BNB · SOL</title>
+  <link rel="stylesheet" href="style.css?v=2.3">
+  <style>
+    .quote-card .change.positive { color: #00e676; }
+    .quote-card .change.negative { color: #ff5252; }
+    .quote-card .change.neutral { color: #ffffff; }
+  
+    @media (max-width:560px){.toolbar{flex-direction:row;align-items:center;justify-content:space-between;gap:5px}.toolbar-actions{width:auto;flex:0 0 auto;justify-content:flex-end;margin-left:auto}#refreshBtn{white-space:nowrap}}
+    #coinGrid{grid-template-columns:minmax(0,1fr);max-width:none}
+    .oi-chart{margin:0 0 16px;min-width:0}.oi-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.oi-periods{display:flex;gap:4px}.oi-periods button{padding:5px 10px}.oi-periods button[aria-pressed=true]{color:#66ccff;border-color:#66ccff}.oi-values{display:flex;flex-wrap:wrap;gap:12px 30px;margin:10px 0;font-size:14px}.oi-blue{color:#66ccff}.oi-yellow{color:#ffdf00}.oi-svg{display:block;width:100%;height:clamp(210px,25vw,340px);touch-action:pan-y}.oi-note{font-size:12px;color:#a2afbf}.oi-chart .oi-status{min-height:1em}.oi-chart svg text{font-family:inherit;font-size:11px}
+    .fund-svg{display:block;width:100%;height:clamp(125px,12vw,180px);touch-action:pan-y}.fund-header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}.fund-status{min-height:1em}.oi-chart .fund-svg text{font-size:11px}
+.oi-svg{height:clamp(340px,37vw,520px)}.oi-header{flex-wrap:nowrap}.oi-header .oi-periods{min-width:0}.oi-header .oi-periods button{white-space:nowrap}.oi-chart{border:1px solid #34455b;border-radius:8px;padding:8px}.oi-chart svg text{font-size:11px}
+@media(max-width:700px){.oi-chart{padding:3px}.oi-header{gap:4px}.oi-header .oi-periods{gap:2px}.oi-header .oi-periods button{padding:4px 5px;font-size:11px;min-width:0}.oi-svg{height:340px}.oi-chart svg text{font-size:10px}.oi-values{gap:4px 10px;font-size:12px}}
+
+.oi-values{align-items:center;gap:12px 24px}.oi-values>span{white-space:nowrap}.oi-values>[data-funding-label]{margin-left:auto}.oi-percentile{flex:1;min-width:190px;max-width:380px;margin:18px 12px 0;color:#a2afbf;font-size:11px}.rank-track{position:relative;height:9px;background:linear-gradient(to right,#344d75 0 20%,#507da6 20% 40%,#85949f 40% 60%,#c6a65a 60% 80%,#bd7845 80% 100%);border-radius:2px}.rank-marker{position:absolute;top:-19px;transform:translateX(-50%);color:white;white-space:nowrap;font-weight:bold}.rank-marker i{display:block;margin:auto;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid white}.rank-ticks,.rank-extremes{display:flex;justify-content:space-between;margin-top:3px}.rank-extremes{color:#66ccff}.oi-chart .oi-status,.oi-chart .fund-status{display:none;min-height:0}.oi-chart .oi-error{display:block;color:#ffa0a5}.oi-header{flex-wrap:wrap}.oi-values{position:relative}
+@media(max-width:700px){.oi-values{gap:6px 10px}.oi-values>.oi-yellow{order:0}.oi-values>[data-funding-label]{order:1}.oi-values>.oi-blue{order:2;flex-basis:100%}.oi-percentile{order:3;flex-basis:100%;max-width:none;margin:18px 10px 0}.oi-header .oi-periods button{padding:4px 3px}}
+/* 4.23: stable header columns, aligned with the outer chart axes. */
+.oi-values>[data-funding-label]{display:flex;align-items:baseline;justify-content:space-between;gap:.35em;width:17ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oi-values [data-funding]{text-align:right;min-width:9ch;font-variant-numeric:tabular-nums}
+@media(min-width:701px){
+ .oi-values{display:grid;grid-template-columns:135px 205px minmax(0,380px) minmax(17ch,1fr);column-gap:12px;padding-left:9px;padding-right:22px;align-items:center;font-variant-numeric:tabular-nums}
+ .oi-values>.oi-percentile{min-width:0;width:100%;max-width:380px;margin:18px 0 0}
+ .oi-values>[data-funding-label]{margin-left:0;justify-self:end}
+}
+@media(min-width:701px) and (max-width:1050px){
+ .oi-values{grid-template-columns:135px minmax(205px,1fr) 17ch;row-gap:6px}
+ .oi-values>.oi-percentile{grid-row:2;grid-column:2/4}
+ .oi-values>[data-funding-label]{grid-row:1;grid-column:3}
+}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>OI / Funding</h1><a href="index.html">← Áttekintő</a>
+      </div>
+      <div class="status-wrap">
+        <span id="connectionDot" class="dot"></span>
+        <span id="connectionText">Kapcsolódás…</span>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div>
+        <div class="muted small">Utoljára frissítve</div>
+        <strong id="lastUpdated">—</strong>
+      </div>
+      <div class="toolbar-actions">
+        
+        <button id="refreshBtn" type="button">Frissítés most</button>
+      </div>
+    </section>
+
+    <section class="price-grid" id="priceGrid" aria-label="Árfolyamok és piaci hangulat"><a class="coin-card quote-card" href="chart.html?symbol=BTC" id="quoteBTC"><strong>BTC</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=BNB" id="quoteBNB"><strong>BNB</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=SOL" id="quoteSOL"><strong>SOL</strong><div class="price">—</div><div class="change">—</div></a><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
+    <section class="coin-grid" id="coinGrid" aria-live="polite">
+      <article class="coin-card skeleton"></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">MUTATÓK ÉRTELMEZÉSE</div>
+          <h2>Mit érdemes nézni?</h2>
+        </div>
+      </div>
+      <div class="explain-grid">
+        <div style="grid-column:1/-1"><h3>Open Interest (OI) és árfolyam</h3><p>A világoskék görbe a Binance USDT-M perpetual kontraktus nyitott állományát mutatja tokenben (bal skála), a sárga a spot árfolyamot USDT-ben (jobb skála). Az OI tokenben mért változását nem torzítja az árfolyam változása. A szaggatott vonalak a látható időszak OI-minimumát és maximumát jelölik. A kurzorral vagy érintéssel azonos időponthoz tartozó értékek olvashatók le.</p><p><strong>Ár ↑ / OI ↑:</strong> növekvő kitettség emelkedő ár mellett, a trend erősödésére utalhat. <strong>Ár ↓ / OI ↑:</strong> növekvő kitettség eső ár mellett, fokozódó eladói nyomásra utalhat. <strong>Ár ↑ / OI ↓:</strong> shortzárások is állhatnak mögötte. <strong>Ár ↓ / OI ↓:</strong> longzárások vagy likvidálások is állhatnak mögötte.</p><p>Válts 24 óráról 7, majd 30 napra: a rövid távú mozgást mindig a hosszabb trendhez viszonyítsd. A minimumhoz vagy maximumhoz közeli OI önmagában nem vételi vagy eladási jelzés. Minden nyitott kontraktusnak van long és short oldala; az OI nem mutatja meg, melyik oldal kezdeményezte a változást. A két külön skála miatt a görbék metszése és meredekségének nagysága nem értelmezhető közvetlenül. A funding és a CVD segíthet az értelmezésben. Az adatok csak a Binance piacát fedik le.</p></div>
+        <div><h3>Funding rate</h3><p>A perpetual futures long és short pozíciói közötti időszakos finanszírozási ráta. Pozitív rátánál a long fizet a short oldalnak, negatívnál fordítva. Az oszlopok a tényleges historikus elszámolásokat mutatják, nem folytonos 5 perces adatokat. A nulla vonal felett pozitív, alatta negatív a ráta. A közös időtengelyen az OI és az árfolyam mellett vizsgáld: emelkedő ár és OI, tartósan pozitív funding long irányú nyomásra utalhat; eső ár és növekvő OI, negatív funding short irányú nyomásra. A csökkenő OI pozícióleépítést jelezhet, de önmagában nem bizonyít likvidálást. Az elszámolások időköze változhat, ezért a rátákat azonos periódus mellett hasonlítsd össze. A kurzornál az utolsó addig megtörtént elszámolás jelenik meg saját időpontjával. A pillanatnyi funding külön látható, négy tizedesjeggyel.</p></div>
+        <div><h3>Spot CVD (24h becslés)</h3><p>A Binance spot 5 perces gyertyáinak taker vételi és eladási forgalmából számított különbség. Pozitív: agresszív vevői fölény; negatív: agresszív eladói fölény. Nem a teljes piacot méri.</p></div>
+        <div><h3>Árfolyamváltozás</h3><p>A Binance spot 24 órás változása. Mindig együtt érdemes értelmezni az OI, a funding és a spot forgalom alakulásával.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Adatforrás: Binance publikus Spot és USDⓈ-M Futures API. A weboldal nem kezel pénztárcát, nem kér privát kulcsot és nem küld kereskedési megbízást.</p>
+      <p>Az adatok tájékoztató jellegűek. API-korlátozás, hálózati hiba vagy szolgáltatói kiesés esetén átmenetileg hiányozhatnak.</p>
+    </footer>
+  </main>
+  <script src="common.js?v=5.0-dev.1"></script>
+  <script src="app.js?v=4.23"></script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
+</html>
