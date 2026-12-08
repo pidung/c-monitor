@@ -20,6 +20,19 @@
 
 .oi-values{align-items:center;gap:12px 24px}.oi-values>span{white-space:nowrap}.oi-values>[data-funding-label]{margin-left:auto}.oi-percentile{flex:1;min-width:190px;max-width:380px;margin:18px 12px 0;color:#a2afbf;font-size:11px}.rank-track{position:relative;height:9px;background:linear-gradient(to right,#344d75 0 20%,#507da6 20% 40%,#85949f 40% 60%,#c6a65a 60% 80%,#bd7845 80% 100%);border-radius:2px}.rank-marker{position:absolute;top:-19px;transform:translateX(-50%);color:white;white-space:nowrap;font-weight:bold}.rank-marker i{display:block;margin:auto;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid white}.rank-ticks,.rank-extremes{display:flex;justify-content:space-between;margin-top:3px}.rank-extremes{color:#66ccff}.oi-chart .oi-status,.oi-chart .fund-status{display:none;min-height:0}.oi-chart .oi-error{display:block;color:#ffa0a5}.oi-header{flex-wrap:wrap}.oi-values{position:relative}
 @media(max-width:700px){.oi-values{gap:6px 10px}.oi-values>.oi-yellow{order:0}.oi-values>[data-funding-label]{order:1}.oi-values>.oi-blue{order:2;flex-basis:100%}.oi-percentile{order:3;flex-basis:100%;max-width:none;margin:18px 10px 0}.oi-header .oi-periods button{padding:4px 3px}}
+/* 4.23: stable header columns, aligned with the outer chart axes. */
+.oi-values>[data-funding-label]{display:flex;align-items:baseline;justify-content:space-between;gap:.35em;width:17ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oi-values [data-funding]{text-align:right;min-width:9ch;font-variant-numeric:tabular-nums}
+@media(min-width:701px){
+ .oi-values{display:grid;grid-template-columns:135px 205px minmax(0,380px) minmax(17ch,1fr);column-gap:12px;padding-left:9px;padding-right:22px;align-items:center;font-variant-numeric:tabular-nums}
+ .oi-values>.oi-percentile{min-width:0;width:100%;max-width:380px;margin:18px 0 0}
+ .oi-values>[data-funding-label]{margin-left:0;justify-self:end}
+}
+@media(min-width:701px) and (max-width:1050px){
+ .oi-values{grid-template-columns:135px minmax(205px,1fr) 17ch;row-gap:6px}
+ .oi-values>.oi-percentile{grid-row:2;grid-column:2/4}
+ .oi-values>[data-funding-label]{grid-row:1;grid-column:3}
+}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -71,6 +84,6 @@
     </footer>
   </main>
   <script src="common.js?v=2.3"></script>
-  <script src="app.js?v=4.22"></script>
+  <script src="app.js?v=4.23"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
