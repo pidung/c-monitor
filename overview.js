@@ -53,7 +53,7 @@ async function refreshFear() {
 const icons={BTC:'<circle cx="20" cy="20" r="20" fill="#f7931a"/><text x="20" y="29" text-anchor="middle" fill="white" font-size="27" font-weight="bold">₿</text>',BNB:'<circle cx="20" cy="20" r="20" fill="#202630"/><path fill="#f3ba2f" d="M20 6 29 15 25 19 20 14 15 19 11 15ZM6 20 10 16 14 20 10 24ZM26 20 30 16 34 20 30 24ZM20 16 24 20 20 24 16 20ZM11 25 15 21 20 26 25 21 29 25 20 34Z"/>',SOL:'<circle cx="20" cy="20" r="20" fill="#15151c"/><path fill="#80f6c4" d="M12 10H32L27 15H7ZM7 18H27L32 23H12ZM12 26H32L27 31H7Z"/>'};
 const compact=v=>Number.isFinite(v)?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
 const signed=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
-const tone=v=>v>0?'up':v<0?'down':'';
+const tone=(v,digits=2)=>Number.isFinite(v)?(Number(v.toFixed(digits))>0?'up':Number(v.toFixed(digits))<0?'down':'zero'):'';
 const metric=(label,value,cls='')=>`<div class="summary-metric"><span>${label}</span><strong class="${cls}">${value}</strong></div>`;
 function card(c,d,extra={}){
  const {rank,oiChange,ratio}=extra;
@@ -62,7 +62,7 @@ function card(c,d,extra={}){
  ${metric('OI névérték',d?compact(d.oiUsd)+' USDT':'—')}
  ${metric('OI változás · ~24h',signed(oiChange),tone(oiChange))}
  <div class="summary-rank"><span>OI percentilis · 730 nap</span><strong>${Number.isFinite(rank)?rank.toFixed(1)+'%':'—'}</strong><div class="rank-track">${Number.isFinite(rank)?`<i style="left:${rank}%"></i>`:''}</div><div class="rank-labels"><span>0%</span><span>100%</span></div></div>
- ${metric('Funding',Number.isFinite(d?.funding)?(d.funding>0?'+':'')+d.funding.toFixed(4)+'%':'—',tone(d?.funding))}
+ ${metric('Funding',Number.isFinite(d?.funding)?(d.funding>0?'+':'')+d.funding.toFixed(4)+'%':'—',tone(d?.funding,4))}
  ${metric('Spot volume · 24h',d?compact(d.quoteVolume)+' USDT':'—')}
  ${metric('30 napos napi átlaghoz',Number.isFinite(ratio)?ratio.toFixed(2)+'×':'—')}
  ${metric('Spot CVD · 24h',d?fmtMoney(d.cvd):'—',tone(d?.cvd))}
