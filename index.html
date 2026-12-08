@@ -34,7 +34,9 @@
  .oi-values>[data-funding-label]{grid-row:1;grid-column:3}
 }
 </style>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"><style>
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.summary-card{min-width:0;padding:16px}.coin-title{display:flex;align-items:center;gap:10px}.coin-title h2{margin:0}.summary-price{font-size:clamp(24px,3vw,34px);font-weight:700;margin:12px 0 4px}.summary-metric{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 0;border-bottom:1px solid #34455b;font-size:13px}.summary-metric strong{text-align:right;white-space:nowrap}.summary-rank{margin:12px 0;font-size:12px}.summary-rank strong{float:right}.summary-rank .rank-track{margin-top:12px}.summary-rank i{position:absolute;top:-4px;height:17px;width:3px;background:white;transform:translateX(-50%)}.rank-labels{display:flex;justify-content:space-between;margin-top:4px}.up{color:#66ccff}.down{color:#ffb36b}.summary-links{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.summary-links a{color:#66ccff;font-size:13px}.compact-fear{margin:12px 0}.compact-fear .fear-card{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:10px 14px}.compact-fear progress{width:100px}.compact-fear .fear-value{font-size:16px;margin:0}@media(max-width:850px){.summary-grid{grid-template-columns:1fr}.summary-card{padding:14px}}
+</style></head>
 <body>
   <main class="shell">
     <header class="topbar">
@@ -58,25 +60,10 @@
       </div>
     </section>
 
-    <section class="price-grid" id="priceGrid" aria-label="Árfolyamok és piaci hangulat"><a class="coin-card quote-card" href="chart.html?symbol=BTC" id="quoteBTC"><strong>BTC</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=BNB" id="quoteBNB"><strong>BNB</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=SOL" id="quoteSOL"><strong>SOL</strong><div class="price">—</div><div class="change">—</div></a><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
-    <section class="coin-grid" id="coinGrid" aria-live="polite">
-      <article class="coin-card skeleton"></article>
-    </section>
+    <section class="compact-fear"><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
+    <section class="summary-grid" id="coinGrid" aria-live="polite"></section>
 
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">MUTATÓK ÉRTELMEZÉSE</div>
-          <h2>Mit érdemes nézni?</h2>
-        </div>
-      </div>
-      <div class="explain-grid">
-        <div style="grid-column:1/-1"><h3>Open Interest (OI) és árfolyam</h3><p>A világoskék görbe a Binance USDT-M perpetual kontraktus nyitott állományát mutatja tokenben (bal skála), a sárga a spot árfolyamot USDT-ben (jobb skála). Az OI tokenben mért változását nem torzítja az árfolyam változása. A szaggatott vonalak a látható időszak OI-minimumát és maximumát jelölik. A kurzorral vagy érintéssel azonos időponthoz tartozó értékek olvashatók le.</p><p><strong>Ár ↑ / OI ↑:</strong> növekvő kitettség emelkedő ár mellett, a trend erősödésére utalhat. <strong>Ár ↓ / OI ↑:</strong> növekvő kitettség eső ár mellett, fokozódó eladói nyomásra utalhat. <strong>Ár ↑ / OI ↓:</strong> shortzárások is állhatnak mögötte. <strong>Ár ↓ / OI ↓:</strong> longzárások vagy likvidálások is állhatnak mögötte.</p><p>Válts 24 óráról 7, majd 30 napra: a rövid távú mozgást mindig a hosszabb trendhez viszonyítsd. A minimumhoz vagy maximumhoz közeli OI önmagában nem vételi vagy eladási jelzés. Minden nyitott kontraktusnak van long és short oldala; az OI nem mutatja meg, melyik oldal kezdeményezte a változást. A két külön skála miatt a görbék metszése és meredekségének nagysága nem értelmezhető közvetlenül. A funding és a CVD segíthet az értelmezésben. Az adatok csak a Binance piacát fedik le.</p></div>
-        <div><h3>Funding rate</h3><p>A perpetual futures long és short pozíciói közötti időszakos finanszírozási ráta. Pozitív rátánál a long fizet a short oldalnak, negatívnál fordítva. Az oszlopok a tényleges historikus elszámolásokat mutatják, nem folytonos 5 perces adatokat. A nulla vonal felett pozitív, alatta negatív a ráta. A közös időtengelyen az OI és az árfolyam mellett vizsgáld: emelkedő ár és OI, tartósan pozitív funding long irányú nyomásra utalhat; eső ár és növekvő OI, negatív funding short irányú nyomásra. A csökkenő OI pozícióleépítést jelezhet, de önmagában nem bizonyít likvidálást. Az elszámolások időköze változhat, ezért a rátákat azonos periódus mellett hasonlítsd össze. A kurzornál az utolsó addig megtörtént elszámolás jelenik meg saját időpontjával. A pillanatnyi funding külön látható, négy tizedesjeggyel.</p></div>
-        <div><h3>Spot CVD (24h becslés)</h3><p>A Binance spot 5 perces gyertyáinak taker vételi és eladási forgalmából számított különbség. Pozitív: agresszív vevői fölény; negatív: agresszív eladói fölény. Nem a teljes piacot méri.</p></div>
-        <div><h3>Árfolyamváltozás</h3><p>A Binance spot 24 órás változása. Mindig együtt érdemes értelmezni az OI, a funding és a spot forgalom alakulásával.</p></div>
-      </div>
-    </section>
+    
 
     <footer>
       <p>Adatforrás: Binance publikus Spot és USDⓈ-M Futures API. A weboldal nem kezel pénztárcát, nem kér privát kulcsot és nem küld kereskedési megbízást.</p>
@@ -84,6 +71,6 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.1"></script>
-  <script src="app.js?v=4.23"></script>
+  <script src="overview.js?v=5.0-dev.2"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
