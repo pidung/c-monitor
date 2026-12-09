@@ -34,6 +34,19 @@
 @media (max-width:700px), (pointer:coarse){.chart-detail>span{display:block}.chart-detail>.detail-separator{display:none}.chart-detail{line-height:1.5}}
 .chart-detail-inline{font-size:12px;line-height:1.5;margin:0;padding:0;color:var(--muted);white-space:nowrap}
 @media (max-width:700px), (pointer:coarse){.chart-detail-inline{font-size:11px;white-space:normal}}
+ 
+.chart-controls #tokens{display:flex;flex:0 0 auto;justify-content:flex-start;flex-wrap:nowrap;gap:6px;margin:0;min-width:0}
+.chart-controls #tokens button{flex:0 0 auto;padding:6px 12px}
+.chart-controls #tokens button[aria-pressed=true]{background:#79aefc;color:#000;border-color:#a8ceff;box-shadow:0 0 0 2px #79aefc33}
+@media(max-width:700px),(pointer:coarse){
+.chart-controls #tokens{gap:3px}
+.chart-controls #tokens button{flex:0 0 auto;min-width:0;padding:5px 5px;font-size:clamp(10px,3.2vw,14px);white-space:nowrap}
+}
+
+.chart-controls{justify-content:flex-start}
+.chart-controls .chart-actions{margin-left:auto}
+@media(max-width:700px),(pointer:coarse){.chart-controls #tokens{justify-self:start}}
+@media(max-width:340px){.chart-controls #tokens button{padding-inline:2px}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head><body><main class="shell chart-shell"><section class="panel">
       <div class="chart-controls">
         <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
