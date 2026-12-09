@@ -46,12 +46,14 @@
 }
 @media(max-width:700px){.overview-shell #coinGrid.summary-grid{grid-template-columns:minmax(0,1fr)}}
 </style><style>
-.overview-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "status refresh";align-items:end;gap:8px 16px;padding:12px 10px 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.overview-header h1{grid-area:title;margin:0;padding-right:42px}
-.overview-header .status-wrap{grid-area:status;justify-content:flex-start;gap:10px;padding:0 0 5px;white-space:normal}
-.header-refresh{grid-area:refresh;display:flex;align-items:center;gap:16px}
-.header-refresh strong{white-space:nowrap}.header-refresh button{white-space:nowrap}
-@media(max-width:700px){.overview-header{grid-template-columns:1fr;grid-template-areas:"title" "status" "refresh";gap:7px;padding:8px 5px}.overview-header h1{font-size:25px}.header-refresh{justify-content:space-between;gap:8px}.header-refresh strong{font-size:13px}.header-refresh button{font-size:12px}}
+.overview-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "status refresh";align-items:center;gap:4px 12px;padding:8px 12px;margin-bottom:12px;background:linear-gradient(145deg,rgba(23,36,56,.98),rgba(16,27,43,.98));border:1px solid var(--line);border-radius:16px}
+.overview-header h1{grid-area:title;margin:0;padding-right:42px;font-size:clamp(25px,3vw,34px);line-height:1.1}
+.overview-header .status-wrap{grid-area:status;justify-content:flex-start;gap:8px;padding:0;white-space:normal}
+.header-refresh{grid-area:refresh;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.header-refresh>div{flex:0 0 auto;min-width:max-content;white-space:nowrap;line-height:1.2}
+.overview-header #lastUpdated{display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+.header-refresh button{white-space:nowrap;flex-shrink:0;padding:6px 10px}
+@media(max-width:700px){.overview-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "status" "refresh";gap:4px;padding:7px 8px}.overview-header h1{font-size:25px}.header-refresh{justify-content:space-between;gap:6px}.overview-header #lastUpdated{font-size:clamp(11px,3.4vw,13px)}.header-refresh button{font-size:12px}}
 </style></head>
 <body>
   <main class="shell overview-shell">
