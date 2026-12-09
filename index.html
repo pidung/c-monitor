@@ -59,6 +59,13 @@
 .overview-shell #coinGrid.summary-grid{margin-top:0}
 .overview-shell .compact-fear{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:12px}
 .overview-shell .compact-fear .fear-card{width:max-content;max-width:100%;min-width:0;box-sizing:border-box}
+.summary-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.summary-top .coin-title{flex-shrink:0;gap:8px}
+.summary-top .coin-title svg{flex-shrink:0}
+.summary-top .summary-quote{text-align:right;min-width:0;font-variant-numeric:tabular-nums}
+.summary-top .summary-price{margin:0;font-size:clamp(19px,2.1vw,30px);line-height:1.15;overflow-wrap:anywhere}
+.summary-top .summary-quote>div:last-child{font-size:13px}
+@media(max-width:850px) and (min-width:701px){.summary-top .coin-title{gap:4px}.summary-top .coin-title svg{width:28px;height:28px}.summary-top .summary-price{font-size:18px}}
 </style></head>
 <body>
   <main class="shell overview-shell">
@@ -79,6 +86,6 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.7"></script>
-  <script src="overview.js?v=5.0-dev.7"></script>
+  <script src="overview.js?v=5.0-dev.9"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
