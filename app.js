@@ -54,13 +54,13 @@ function showToken(){
  document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());
  document.querySelectorAll('[data-token]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.token===activeToken)));
  const data=coinResults.get(activeToken);
- $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><div class="oi-periods">${COINS.map(c=>`<button data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
+ $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
  return data?initOI(data,version):Promise.resolve();
 }
-$('coinGrid').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
+$('tokens').innerHTML=COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('');
+$('tokens').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
 async function refresh() {
  const button=$("refreshBtn"); if(button.disabled)return; button.disabled=true;
- $("connectionText").textContent="Adatok frissítése…"; $("connectionDot").className="dot";
  const tasks=COINS.map(coin=>{
    const ticker=getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`);
    return loadCoin(coin,ticker);
@@ -70,7 +70,6 @@ async function refresh() {
  coinResults=new Map(good.map(d=>[d.ticker,d]));histories.clear();
  await showToken();
  $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
- $("connectionText").textContent=good.length===3&&!document.querySelector(".oi-error")?'Adatkapcsolat rendben':'Részleges adatkapcsolat'; $("connectionDot").className='dot '+(good.length===3&&!document.querySelector(".oi-error")?'good':'bad');
  } finally {button.disabled=false;}
 }
 const oiPeriods={"24h":{interval:"5m",ms:300000,count:289},"7d":{interval:"1h",ms:3600000,count:169},"30d":{interval:"4h",ms:14400000,count:180}};
@@ -82,7 +81,7 @@ async function initOI(data,version){
  const el=document.querySelector(`[data-oi="${data.ticker}"]`);if(!el)return;
  let period=oiSelections.shared||(matchMedia('(max-width:700px)').matches?'7d':'30d'),request=0;
  const cache=histories; const alive=()=>el.isConnected&&version===renderVersion;
- el.innerHTML=`<div class="oi-header"><div class="oi-periods" aria-label="Token választása">${COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><div class="oi-periods">${Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('')}</div></div><div class="oi-values"><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><div class="oi-percentile" title="Gördülő 730 nap, napi minták"><span data-rank>Historikus OI betöltése…</span></div><span data-funding-label style="color:${fundColor(data.funding)}">Funding: <strong data-funding>${fundPct(data.funding)}</strong></span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg>`;
+ el.innerHTML=`<div class="oi-header"><div class="oi-periods">${Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('')}</div></div><div class="oi-values"><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><div class="oi-percentile" title="Gördülő 730 nap, napi minták"><span data-rank>Historikus OI betöltése…</span></div><span data-funding-label style="color:${fundColor(data.funding)}">Funding: <strong data-funding>${fundPct(data.funding)}</strong></span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg>`;
  const archive=getJSON(`data/${data.symbol}.json?v=${new Date().toISOString().slice(0,10)}`).then(a=>{if(!Array.isArray(a.rows))throw Error('Hiányzó archívum');return a;}).catch(()=>null);
  archive.then(a=>{if(!alive())return;const target=el.querySelector('.oi-percentile');const vals=(a?.rows||[]).filter(r=>r[0]>=Date.now()-730*86400000&&Number.isFinite(r[1])).map(r=>r[1]);if(vals.length<700){target.textContent=`Historikus OI: ${vals.length}/730 nap`;return;}const rank=100*vals.filter(v=>v<=data.oiBase).length/vals.length;target.title=`730 napos referencia, ${vals.length} napi minta; aktuális OI`;target.innerHTML=`<div class="rank-track"><span class="rank-marker" style="left:${rank}%">${rank.toFixed(1)}%<i></i></span></div><div class="rank-ticks">${[0,20,40,60,80,100].map(v=>`<span>${v}%</span>`).join('')}</div><div class="rank-extremes"><span>${compactOI(Math.min(...vals))}</span><span>${compactOI(Math.max(...vals))}</span></div>`;});
  const svg=el.querySelector('svg'),status=el.querySelector('.oi-status');let points=[],selected=-1,funding=[];const fundStatus=el.querySelector('.fund-status');
