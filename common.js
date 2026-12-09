@@ -41,14 +41,13 @@ function scheduleAlignedRefresh(callback) {
 }
 
 
-// Preview-only version badge; also safe after merging into production.
+// Shared preview-only flask, independent of page layout.
 if (location.pathname.startsWith("/c-monitor/test/")) {
   const badge = document.createElement("span");
-  badge.setAttribute("aria-label", "Fejlesztői verzió 5.0-dev");
-  badge.style.cssText = "display:inline-flex;align-items:center;gap:5px;border:1px solid #ff5252;border-radius:6px;padding:4px 7px;color:inherit;font-size:12px;line-height:1.2;white-space:nowrap;margin:4px 0";
-  badge.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg><span>v5.0-dev</span>';
-  const header = document.querySelector(".topbar");
-  const controls = document.querySelector(".chart-controls");
-  if (header) header.appendChild(badge);
-  else if (controls) controls.before(badge);
+  badge.setAttribute("aria-label", "Fejlesztői verzió");
+  badge.title = "v5.0-dev";
+  badge.style.cssText = "position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #ff5252;border-radius:6px;padding:5px;color:#ff5252;line-height:1;z-index:2";
+  badge.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg>';
+  const host = document.querySelector(".overview-header") || document.querySelector(".topbar") || document.querySelector(".chart-shell");
+  if (host) {host.style.position="relative";host.appendChild(badge);if(!host.classList.contains("overview-header")){host.style.paddingTop="38px";}}
 }
