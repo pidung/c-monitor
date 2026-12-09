@@ -31,8 +31,8 @@ const tone=(v,digits=2)=>Number.isFinite(v)?(Number(v.toFixed(digits))>0?'up':Nu
 function card(c,d,extra={}){
  const {rank}=extra;
  const oi='oi.html?symbol='+c.ticker;
- return `<article class="coin-card summary-card"><div class="coin-title"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${icons[c.ticker]}</svg><h2>${c.ticker}</h2></div>
- <a class="summary-field" href="chart.html?symbol=${c.ticker}"><div class="summary-price">${fmtPrice(d?.price)}</div><div class="${tone(d?.change)}">${signed(d?.change)} · 24h</div></a>
+ return `<article class="coin-card summary-card"><div class="summary-top"><div class="coin-title"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${icons[c.ticker]}</svg><h2>${c.ticker}</h2></div>
+ <a class="summary-field summary-quote" href="chart.html?symbol=${c.ticker}"><div class="summary-price">${fmtPrice(d?.price)}</div><div class="${tone(d?.change)}">${signed(d?.change)} · 24h</div></a></div>
  <a class="summary-field summary-rank" href="${oi}" title="730 napos OI-percentilis"><div class="summary-metric"><span>Open Interest</span><strong>${Number.isFinite(rank)?rank.toFixed(1)+'%':'—'}</strong></div><div class="rank-track">${Number.isFinite(rank)?`<i style="left:${rank}%"></i>`:''}</div></a>
  <a class="summary-field summary-metric" href="${oi}"><span>Funding</span><strong class="${tone(d?.funding,4)}">${Number.isFinite(d?.funding)?(d.funding>0?'+':'')+d.funding.toFixed(4)+'%':'—'}</strong></a></article>`;
 }
