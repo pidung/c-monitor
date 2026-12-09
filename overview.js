@@ -43,6 +43,6 @@ async function extras(c,d){
 }
 async function refresh(){
  const b=$('refreshBtn');if(b.disabled)return;b.disabled=true;$('connectionText').textContent='Frissítés…';
- try{const results=await Promise.all(COINS.map(async c=>{try{const d=await loadCoin(c,getJSON(SPOT+'/api/v3/ticker/24hr?symbol='+c.symbol));return {c,d,extra:await extras(c,d)};}catch(e){return {c};}}));$('coinGrid').innerHTML=results.map(x=>card(x.c,x.d,x.extra)).join('');$('connectionText').textContent=results.every(x=>x.d&&Object.values(x.extra).every(Number.isFinite))?'Adatkapcsolat rendben':'Részleges adatkapcsolat';$('lastUpdated').textContent=new Date().toLocaleString('hu-HU');await refreshFear();}finally{b.disabled=false;}
+ try{const results=await Promise.all(COINS.map(async c=>{try{const d=await loadCoin(c,getJSON(SPOT+'/api/v3/ticker/24hr?symbol='+c.symbol));return {c,d,extra:await extras(c,d)};}catch(e){return {c};}}));$('coinGrid').innerHTML=results.map(x=>card(x.c,x.d,x.extra)).join('');const healthy=results.every(x=>x.d&&Object.values(x.extra).every(Number.isFinite));$('connectionText').textContent=healthy?'':'Részleges adatkapcsolat';$('connectionStatus').hidden=healthy;$('lastUpdated').textContent=new Date().toLocaleString('hu-HU');await refreshFear();}finally{b.disabled=false;}
 }
 $('coinGrid').innerHTML=COINS.map(c=>card(c)).join('');$('refreshBtn').addEventListener('click',refresh);refresh();scheduleAlignedRefresh(refresh);
