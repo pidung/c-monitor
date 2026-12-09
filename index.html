@@ -74,8 +74,8 @@
 .summary-top .coin-title svg{width:24px;height:24px}
 .summary-top .coin-title h2{font-size:15px}
 .summary-top .summary-quote{width:100%;text-align:center}
-.summary-top .summary-price{font-size:clamp(12px,3.8vw,20px);white-space:nowrap;letter-spacing:-.35px}
-.summary-top .summary-quote>div:last-child{font-size:clamp(10px,2.9vw,13px);white-space:nowrap}
+.summary-top .summary-price{font-size:clamp(14px,5vw,32px);white-space:nowrap;letter-spacing:-.35px}
+.summary-top .summary-quote>div:last-child{font-size:clamp(12px,3.4vw,16px);white-space:nowrap}
 .overview-shell .summary-metric{flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:11px;text-align:center}
 .overview-shell .summary-metric strong{font-size:clamp(11px,3.3vw,15px);white-space:nowrap}
 .overview-shell .summary-rank{margin:7px 0 0;padding:6px 0 8px}
@@ -104,5 +104,34 @@
   </main>
   <script src="common.js?v=5.0-dev.7"></script>
   <script src="overview.js?v=5.0-dev.9"></script>
+<script>
+(() => {
+  const grid = document.getElementById('coinGrid');
+  const mobile = matchMedia('(max-width:700px)');
+  function fitPrices() {
+    const prices = [...grid.querySelectorAll('.summary-price')];
+    prices.forEach(el => el.style.removeProperty('font-size'));
+    if (!mobile.matches || !prices.length) return;
+    let lo = 1, hi = 48;
+    const fits = size => prices.every(el => {
+      el.style.fontSize = size + 'px';
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width <= el.clientWidth - 2;
+    });
+    for (let i=0;i<12;i++) {
+      const mid = (lo+hi)/2;
+      if (fits(mid)) lo=mid; else hi=mid;
+    }
+    const size = Math.floor(lo*10)/10;
+    prices.forEach(el => el.style.fontSize = size + 'px');
+  }
+  new MutationObserver(fitPrices).observe(grid,{childList:true});
+  window.addEventListener('resize',fitPrices);
+  document.fonts?.ready.then(fitPrices);
+  fitPrices();
+})();
+</script>
+
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
