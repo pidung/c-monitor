@@ -35,15 +35,12 @@ function metric(label, value, note = "", cls = "") {
 function renderCoin(data) {
   const changeClass = signedClass(data.change);
   const cvdClass = signedClass(data.cvd);
-  const fundingClass = signedClass(data.funding);
   return `<article class="coin-card">
     <section class="oi-chart" data-oi="${data.ticker}"></section>
     <div class="metrics">
-      ${metric("Funding rate", fundPct(data.funding), "Aktuális periódus", fundingClass)}
       ${metric("Spot CVD · 24h", fmtMoney(data.cvd), "Binance spot becslés", cvdClass)}
       ${metric("Spot forgalom · 24h", fmtMoney(data.quoteVolume), "USDT-ben")}
     </div>
-    <div class="metric-note" style="margin-top:10px">Következő funding: ${Number.isFinite(data.nextFunding) ? new Date(data.nextFunding).toLocaleString("hu-HU") : "—"}</div>
   </article>`;
 }
 const fundPct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(4)+'%':'—';
