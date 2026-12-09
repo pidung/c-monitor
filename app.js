@@ -50,6 +50,7 @@ const fundPct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(4)+'%':'—';
 let activeToken=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', coinResults=new Map(), renderVersion=0;
 const histories=new Map();
 function showToken(){
+ document.title=`CM - OI ${activeToken}`;
  const version=++renderVersion;
  document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());
  document.querySelectorAll('[data-token]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.token===activeToken)));
@@ -57,6 +58,7 @@ function showToken(){
  $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
  return data?initOI(data,version):Promise.resolve();
 }
+document.title=`CM - OI ${activeToken}`;
 $('tokens').innerHTML=COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('');
 $('tokens').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
 async function refresh() {
@@ -101,7 +103,14 @@ async function initOI(data,version){
   const ticks=W<450?3:5;for(let i=0;i<ticks;i++){const f=i/(ticks-1),d=new Date(first+f*(last-first));out+=text(L+f*(R-L),FB+20,period==='24h'?d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('hu-HU',period.endsWith('Y')?{year:'2-digit',month:'2-digit'}:{month:'2-digit',day:'2-digit'}),'#a2afbf',i===0?'start':i===ticks-1?'end':'middle');}
   const p=points[selected<0?points.length-1:selected];if(selected>=0){out+=line(x(p.t),T,x(p.t),B,'#b9c9dc','stroke-dasharray="3 3"');out+=`<circle cx="${x(p.t)}" cy="${y(p.oi)}" r="3" fill="#66ccff"/><circle cx="${x(p.t)}" cy="${yp(p.price)}" r="3" fill="#ffdf00"/>`;}
   out+=line(L,B+10,R,B+10,'#45566b')+text(L,FT-4,'Funding Rate','#a2afbf');
+  if(!matchMedia('(max-width:700px), (pointer:coarse)').matches&&(period==='24h'||period==='7d')){
+   const d=new Date(first);
+   if(period==='24h')d.setMinutes(0,0,0);else d.setHours(0,0,0,0);
+   while(d.getTime()<first){if(period==='24h')d.setTime(d.getTime()+3600000);else d.setDate(d.getDate()+1);}
+   while(d.getTime()<=last){const xx=x(d.getTime());out+=line(xx,T,xx,FB,'#34455b','stroke-dasharray="4 4" opacity=".45"');if(period==='24h')d.setTime(d.getTime()+3600000);else d.setDate(d.getDate()+1);}
+  }else{
   for(let i=0;i<ticks;i++){const xx=L+i/(ticks-1)*(R-L);out+=line(xx,T,xx,FB,'#34455b','opacity=".45"');}
+  }
   const peak=Math.max(.0001,...funding.map(f=>Math.abs(f.rate)))*1.12,fy=v=>FT+(peak-v)/(2*peak)*(FB-FT),zero=fy(0);
   let fo='';
   for(const v of [peak,0,-peak])fo+=line(L,fy(v),R,fy(v),v===0?'#a2afbf':'#34455b',v===0?'stroke-dasharray="3 3"':'')+text(R+4,fy(v)+4,fundPct(v),'#a2afbf');
