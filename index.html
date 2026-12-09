@@ -66,6 +66,23 @@
 .summary-top .summary-price{margin:0;font-size:clamp(19px,2.1vw,30px);line-height:1.15;overflow-wrap:anywhere}
 .summary-top .summary-quote>div:last-child{font-size:13px}
 @media(max-width:850px) and (min-width:701px){.summary-top .coin-title{gap:4px}.summary-top .coin-title svg{width:28px;height:28px}.summary-top .summary-price{font-size:18px}}
+@media(max-width:700px){
+.overview-shell #coinGrid.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:stretch}
+.overview-shell #coinGrid>.summary-card{box-sizing:border-box;width:100%;min-width:0;max-width:none;margin:0;padding:7px 5px;border-radius:12px}
+.summary-top{flex-direction:column;align-items:center;gap:5px}
+.summary-top .coin-title{gap:4px;justify-content:center}
+.summary-top .coin-title svg{width:24px;height:24px}
+.summary-top .coin-title h2{font-size:15px}
+.summary-top .summary-quote{width:100%;text-align:center}
+.summary-top .summary-price{font-size:clamp(12px,3.8vw,20px);white-space:nowrap;letter-spacing:-.35px}
+.summary-top .summary-quote>div:last-child{font-size:clamp(10px,2.9vw,13px);white-space:nowrap}
+.overview-shell .summary-metric{flex-direction:column;align-items:center;gap:3px;padding:5px 0;font-size:11px;text-align:center}
+.overview-shell .summary-metric strong{font-size:clamp(11px,3.3vw,15px);white-space:nowrap}
+.overview-shell .summary-rank{margin:7px 0 0;padding:6px 0 8px}
+.overview-shell .summary-rank .summary-metric{padding:0}
+.overview-shell .summary-rank .rank-track{margin:7px 3px 0}
+}
+@media(max-width:319px){.overview-shell #coinGrid.summary-grid{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
   <main class="shell overview-shell">
