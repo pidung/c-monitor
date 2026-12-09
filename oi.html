@@ -60,12 +60,37 @@
 .overview-header #tokens button{flex:1 1 0;min-width:0;padding:5px 1px;font-size:clamp(10px,3.2vw,14px);white-space:nowrap}
 .overview-header .header-refresh{justify-content:space-between}
 }
+ 
+.chart-controls #tokens{display:flex;flex:0 0 auto;justify-content:flex-start;flex-wrap:nowrap;gap:6px;margin:0;min-width:0}
+.chart-controls #tokens button{flex:0 0 auto;padding:6px 12px}
+.chart-controls #tokens button[aria-pressed=true]{background:#79aefc;color:#000;border-color:#a8ceff;box-shadow:0 0 0 2px #79aefc33}
+@media(max-width:700px),(pointer:coarse){
+.chart-controls #tokens{gap:3px}
+.chart-controls #tokens button{flex:0 0 auto;min-width:0;padding:5px 5px;font-size:clamp(10px,3.2vw,14px);white-space:nowrap}
+}
+
+.overview-header{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:8px 12px}
+.overview-header .chart-controls{display:flex;align-items:center;gap:8px;padding:0;flex:0 0 auto}
+.overview-header .chart-actions{display:flex;margin-left:auto;align-items:center;gap:6px}
+.overview-header > span[aria-label="Fejlesztői verzió"]{position:static!important;order:1;flex-shrink:0;margin-left:auto}
+.overview-header > span[aria-label="Fejlesztői verzió"] ~ .chart-actions{margin-left:0}
+.overview-header:has(> span[aria-label="Fejlesztői verzió"]) .chart-actions{margin-left:0}
+.overview-header .chart-actions{order:2}
+.overview-header .chart-icon:disabled{opacity:.35;cursor:default}
+.overview-header #tokens button[aria-pressed=true]{background:#79aefc;color:#000;border-color:#a8ceff}
+@media(max-width:700px),(pointer:coarse){
+.overview-header{padding:7px 8px;gap:4px}
+.overview-header .chart-controls{gap:4px}
+.overview-header .chart-icon{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px);flex-basis:clamp(28px,9vw,38px)}
+.overview-header .chart-icon svg{width:19px;height:19px}
+.overview-header #tokens button{flex:0 0 auto;padding:5px 5px}
+}
 </style></head>
 <body>
   <main class="shell">
     <header class="overview-header">
 <div class="chart-controls"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div id="tokens" class="periods" aria-label="Token"></div></div>
-<div class="header-refresh"><div><div class="muted small">Utoljára frissítve</div><strong id="lastUpdated">—</strong></div><button id="refreshBtn" type="button">Frissítés most</button></div>
+<div class="chart-actions"><button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></div>
 </header>
 
     <section class="coin-grid" id="coinGrid" aria-live="polite">
@@ -93,6 +118,6 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.1"></script>
-  <script src="app.js?v=5.0-dev.14"></script>
+  <script src="app.js?v=5.0-dev.15"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
