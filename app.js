@@ -47,55 +47,30 @@ function renderCoin(data) {
   </article>`;
 }
 const fundPct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(4)+'%':'—';
-let activeToken='SOL', coinResults=new Map(), renderVersion=0;
+let activeToken=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', coinResults=new Map(), renderVersion=0;
 const histories=new Map();
 function showToken(){
  const version=++renderVersion;
  document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());
  document.querySelectorAll('[data-token]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.token===activeToken)));
  const data=coinResults.get(activeToken);
- $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><div class="oi-periods">${COINS.map(c=>`<button data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
+ $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
  return data?initOI(data,version):Promise.resolve();
 }
-$('coinGrid').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
+$('tokens').innerHTML=COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('');
+$('tokens').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
 async function refresh() {
  const button=$("refreshBtn"); if(button.disabled)return; button.disabled=true;
- $("connectionText").textContent="Adatok frissítése…"; $("connectionDot").className="dot";
  const tasks=COINS.map(coin=>{
    const ticker=getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`);
-   ticker.then(t=>{const el=$("quote"+coin.ticker);el.querySelector('.price').textContent=fmtPrice(+t.lastPrice);const c=el.querySelector('.change');const raw=Number(t.priceChangePercent); const rounded=Number(raw.toFixed(2)); c.textContent=pct(rounded)+' · 24h';c.className='change '+signedClass(rounded);}).catch(()=>{$("quote"+coin.ticker).querySelector('.change').textContent='Adat nem elérhető'; $("quote"+coin.ticker).querySelector('.change').className='change';});
    return loadCoin(coin,ticker);
  });
- const fear=refreshFear();
  try {
  const results=await Promise.allSettled(tasks); const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
  coinResults=new Map(good.map(d=>[d.ticker,d]));histories.clear();
  await showToken();
- await fear; $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
- $("connectionText").textContent=good.length===3&&!document.querySelector(".oi-error")?'Adatkapcsolat rendben':'Részleges adatkapcsolat'; $("connectionDot").className='dot '+(good.length===3&&!document.querySelector(".oi-error")?'good':'bad');
  } finally {button.disabled=false;}
 }
-async function refreshFear() {
-  const el = $('fearCard');
-  try {
-    const response = await getJSON('https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest');
-    const d = response.data;
-    const v = Number(d.value);
-    if (d.value == null || !Number.isFinite(v) || v < 0 || v > 100) throw Error('Érvénytelen index');
-    el.querySelector('.fear-value').textContent = v + ' / 100';
-    el.querySelector('.fear-label').textContent = d.value_classification || '—';
-    el.querySelector('progress').value = v;
-    const date = new Date(d.update_time || d.timestamp || '');
-    el.querySelector('.fear-date').textContent = Number.isFinite(date.getTime()) ? date.toLocaleString('hu-HU') : '';
-  } catch (error) {
-    el.querySelector('.fear-value').textContent = '—';
-    el.querySelector('.fear-label').textContent = 'CMC adat nem elérhető';
-    el.querySelector('progress').removeAttribute('value');
-    el.querySelector('.fear-date').textContent = '';
-    console.warn('CoinMarketCap Fear & Greed:', error);
-  }
-}
-
 const oiPeriods={"24h":{interval:"5m",ms:300000,count:289},"7d":{interval:"1h",ms:3600000,count:169},"30d":{interval:"4h",ms:14400000,count:180}};
 oiPeriods["1Y"]={interval:"1d",ms:86400000,count:365};
 oiPeriods["2Y"]={interval:"1d",ms:86400000,count:730};
@@ -105,7 +80,7 @@ async function initOI(data,version){
  const el=document.querySelector(`[data-oi="${data.ticker}"]`);if(!el)return;
  let period=oiSelections.shared||(matchMedia('(max-width:700px)').matches?'7d':'30d'),request=0;
  const cache=histories; const alive=()=>el.isConnected&&version===renderVersion;
- el.innerHTML=`<div class="oi-header"><div class="oi-periods" aria-label="Token választása">${COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('')}</div><div class="oi-periods">${Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('')}</div></div><div class="oi-values"><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><div class="oi-percentile" title="Gördülő 730 nap, napi minták"><span data-rank>Historikus OI betöltése…</span></div><span data-funding-label style="color:${fundColor(data.funding)}">Funding: <strong data-funding>${fundPct(data.funding)}</strong></span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg>`;
+ el.innerHTML=`<div class="oi-values"><span class="oi-yellow">Árfolyam: <strong data-price>${fmtPrice(data.price)}</strong></span><span class="oi-blue">OI: <strong data-amount>${compactOI(data.oiBase)} ${data.ticker}</strong> <span data-notional>(${fmtMoney(data.oiUsd).replace(/^\+/, '')})</span></span><div class="oi-percentile" title="Gördülő 730 nap, napi minták"><span data-rank>Historikus OI betöltése…</span></div><span data-funding-label style="color:${fundColor(data.funding)}">Funding: <strong data-funding>${fundPct(data.funding)}</strong></span></div><div class="oi-status oi-note" role="status"></div><div class="fund-status oi-note" role="status"></div><svg class="oi-svg" role="img" aria-label="Open Interest, spot árfolyam és Funding Rate"></svg>`;
  const archive=getJSON(`data/${data.symbol}.json?v=${new Date().toISOString().slice(0,10)}`).then(a=>{if(!Array.isArray(a.rows))throw Error('Hiányzó archívum');return a;}).catch(()=>null);
  archive.then(a=>{if(!alive())return;const target=el.querySelector('.oi-percentile');const vals=(a?.rows||[]).filter(r=>r[0]>=Date.now()-730*86400000&&Number.isFinite(r[1])).map(r=>r[1]);if(vals.length<700){target.textContent=`Historikus OI: ${vals.length}/730 nap`;return;}const rank=100*vals.filter(v=>v<=data.oiBase).length/vals.length;target.title=`730 napos referencia, ${vals.length} napi minta; aktuális OI`;target.innerHTML=`<div class="rank-track"><span class="rank-marker" style="left:${rank}%">${rank.toFixed(1)}%<i></i></span></div><div class="rank-ticks">${[0,20,40,60,80,100].map(v=>`<span>${v}%</span>`).join('')}</div><div class="rank-extremes"><span>${compactOI(Math.min(...vals))}</span><span>${compactOI(Math.max(...vals))}</span></div>`;});
  const svg=el.querySelector('svg'),status=el.querySelector('.oi-status');let points=[],selected=-1,funding=[];const fundStatus=el.querySelector('.fund-status');
@@ -144,17 +119,19 @@ async function initOI(data,version){
  }
  async function load(p){
   period=p;oiSelections.shared=p;const id=++request;selected=-1;points=[];funding=[];svg.innerHTML='';fundStatus.textContent='Funding adatok betöltése…';fundStatus.classList.remove('oi-error');status.classList.remove('oi-error');status.textContent='Historikus adatok betöltése…';
-  el.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===p)));
+  $('periods').querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===p)));
   try{const key=data.symbol+":"+p;let rows=cache.get(key);if(!rows&&p.endsWith('Y')){const a=await archive;if(!a)throw Error('Archívum még nincs');rows=a.rows.slice(-oiPeriods[p].count).map(r=>({t:r[0],oi:r[1],value:r[2],price:r[3]}));if(rows.length<2)throw Error('Kevés adat');cache.set(key,rows);}if(!rows){const cfg=oiPeriods[p];const [history,prices]=await Promise.all([getJSON(`${FUTURES}/futures/data/openInterestHist?symbol=${data.symbol}&period=${cfg.interval}&limit=${cfg.count}`),getJSON(`${SPOT}/api/v3/klines?symbol=${data.symbol}&interval=${cfg.interval}&limit=${cfg.count+2}`)]);const byTime=new Map(prices.filter(k=>Number(k[6])<Date.now()).map(k=>[Number(k[6])+1,Number(k[4])]));rows=history.map(h=>({t:Number(h.timestamp),oi:Number(h.sumOpenInterest),value:Number(h.sumOpenInterestValue),price:byTime.get(Number(h.timestamp))})).filter(r=>Number.isFinite(r.t)&&Number.isFinite(r.oi)&&r.oi>0&&Number.isFinite(r.value)&&r.value>0&&Number.isFinite(r.price)&&r.price>0).sort((a,b)=>a.t-b.t);rows=rows.filter((r,i)=>!i||r.t!==rows[i-1].t);if(rows.length<2)throw Error('Kevés összeilleszthető adat');cache.set(key,rows);}
    if(id!==request||!alive())return;points=rows;status.textContent=`${new Date(rows[0].t).toLocaleString('hu-HU')} – ${new Date(rows.at(-1).t).toLocaleString('hu-HU')} · ${oiPeriods[p].interval} mintavétel`;paint();
    try{const fk=key+':fund';let fr=cache.get(fk);if(!fr&&p.endsWith('Y')){const a=await archive;fr=(a?.funding||[]).map(r=>({t:r[0],rate:r[1]})).filter(f=>f.t>=rows[0].t&&f.t<=rows.at(-1).t);cache.set(fk,fr);}if(!fr){const start=rows[0].t,end=rows.at(-1).t;const raw=await getJSON(`${FUTURES}/fapi/v1/fundingRate?symbol=${data.symbol}&startTime=${start}&endTime=${end}&limit=1000`);fr=raw.filter(f=>f.fundingRate!=null&&f.fundingRate!=='').map(f=>({t:Number(f.fundingTime),rate:Number(f.fundingRate)*100})).filter(f=>Number.isFinite(f.t)&&Number.isFinite(f.rate)&&f.t>=start&&f.t<=end).sort((a,b)=>a.t-b.t);cache.set(fk,fr);}if(id!==request||!alive())return;funding=fr;fundStatus.textContent=fr.length?'Tényleges elszámolások · '+fr.length+' adatpont':'Nincs elszámolás ebben az időszakban.';paint();}catch(e){if(id!==request||!alive())return;fundStatus.textContent='A historikus funding adatok nem elérhetők.';fundStatus.classList.add('oi-error');console.warn('Funding history',e);}
 
   }catch(e){if(id!==request||!alive())return;status.textContent='Az OI grafikon adatai nem elérhetők. Próbálj másik időtávot vagy frissíts.';status.classList.add('oi-error');fundStatus.textContent='Az időtengely nem elérhető.';el.querySelector('[data-amount]').textContent='—';el.querySelector('[data-notional]').textContent='';el.querySelector('[data-price]').textContent='—';console.warn('OI history',data.symbol,e);}
  }
- el.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>load(b.dataset.period)));
- function inspect(e){if(points.length<2)return;const rect=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rect.left-52)/(rect.width-124))),t=points[0].t+f*(points.at(-1).t-points[0].t);selected=points.reduce((best,p,i)=>Math.abs(p.t-t)<Math.abs(points[best].t-t)?i:best,0);paint();}
+ $('periods').querySelectorAll('[data-period]').forEach(b=>{b.onclick=()=>{if(alive())load(b.dataset.period);};});
+ function inspect(e){if(e.pointerType!=='mouse'||matchMedia('(max-width:700px)').matches||points.length<2)return;const rect=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rect.left-52)/(rect.width-124))),t=points[0].t+f*(points.at(-1).t-points[0].t);selected=points.reduce((best,p,i)=>Math.abs(p.t-t)<Math.abs(points[best].t-t)?i:best,0);paint();}
  for(const panel of [svg]){panel.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')inspect(e)});panel.addEventListener('pointerdown',inspect);panel.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){selected=-1;paint();}});}
- if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!el.isConnected){observer.disconnect();return;}paint();});observer.observe(svg);el._oiObserver=observer;}
+ if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!el.isConnected){observer.disconnect();return;}if(matchMedia('(max-width:700px)').matches)selected=-1;paint();});observer.observe(svg);el._oiObserver=observer;}
  await load(period);
 }
-$('refreshBtn').addEventListener('click',()=>{document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());refresh();});refresh();
+$('refreshBtn').addEventListener('click',()=>{document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());refresh();});
+$('periods').innerHTML=Object.keys(oiPeriods).map(p=>`<button type="button" data-period="${p}">${p}</button>`).join('');
+refresh();
