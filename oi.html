@@ -94,12 +94,25 @@
 .oi-main-panel #coinGrid>.coin-card{background:transparent;border:0;border-radius:0;padding:0}
 .oi-main-panel .oi-chart{position:relative;margin:0 0 5px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:5px;min-width:0}
 @media(max-width:700px),(pointer:coarse){.oi-main-panel .overview-header{gap:4px}}
+
+.oi-main-panel .overview-header #periods{flex:1 1 0;justify-content:center;min-width:0;margin:0}
+.oi-main-panel .overview-header > span[aria-label="Fejlesztői verzió"]{margin-left:0}
+.oi-main-panel .overview-header .chart-actions{margin-left:0}
+@media(max-width:700px),(pointer:coarse){
+.oi-main-panel .overview-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:none}
+.oi-main-panel .overview-header .chart-controls{grid-area:auto;grid-column:1;grid-row:1}
+.oi-main-panel .overview-header #periods{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;margin:0}
+.oi-main-panel .overview-header #periods button{min-width:0;padding:5px 4px;font-size:clamp(10px,3vw,14px);white-space:nowrap}
+.oi-main-panel .overview-header > span[aria-label="Fejlesztői verzió"]{grid-column:2;grid-row:1}
+.oi-main-panel .overview-header .chart-actions{grid-column:3;grid-row:1;justify-self:end}
+}
 </style></head>
 <body>
   <main class="shell oi-shell">
     <section class="panel oi-main-panel">
     <header class="overview-header">
 <div class="chart-controls"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div id="tokens" class="periods" aria-label="Token"></div></div>
+<div id="periods" class="periods" aria-label="Időtáv"></div>
 <div class="chart-actions"><button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></div>
 </header>
 
@@ -129,6 +142,6 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.1"></script>
-  <script src="app.js?v=5.0-dev.15"></script>
+  <script src="app.js?v=5.0-dev.18"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
