@@ -35,21 +35,19 @@ function metric(label, value, note = "", cls = "") {
 function renderCoin(data) {
   const changeClass = signedClass(data.change);
   const cvdClass = signedClass(data.cvd);
-  const fundingClass = signedClass(data.funding);
   return `<article class="coin-card">
     <section class="oi-chart" data-oi="${data.ticker}"></section>
     <div class="metrics">
-      ${metric("Funding rate", fundPct(data.funding), "Aktuális periódus", fundingClass)}
       ${metric("Spot CVD · 24h", fmtMoney(data.cvd), "Binance spot becslés", cvdClass)}
       ${metric("Spot forgalom · 24h", fmtMoney(data.quoteVolume), "USDT-ben")}
     </div>
-    <div class="metric-note" style="margin-top:10px">Következő funding: ${Number.isFinite(data.nextFunding) ? new Date(data.nextFunding).toLocaleString("hu-HU") : "—"}</div>
   </article>`;
 }
 const fundPct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(4)+'%':'—';
 let activeToken=COINS.some(c=>c.ticker===new URLSearchParams(location.search).get('symbol'))?new URLSearchParams(location.search).get('symbol'):'SOL', coinResults=new Map(), renderVersion=0;
 const histories=new Map();
 function showToken(){
+ document.title=`CM - OI ${activeToken}`;
  const version=++renderVersion;
  document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());
  document.querySelectorAll('[data-token]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.token===activeToken)));
@@ -57,6 +55,7 @@ function showToken(){
  $('coinGrid').innerHTML=data?renderCoin(data):`<article class="coin-card"><p class="muted">A piaci mutatók nem elérhetők vagy betöltés alatt állnak.</p></article>`;
  return data?initOI(data,version):Promise.resolve();
 }
+document.title=`CM - OI ${activeToken}`;
 $('tokens').innerHTML=COINS.map(c=>`<button type="button" data-token="${c.ticker}" aria-pressed="${c.ticker===activeToken}">${c.ticker}</button>`).join('');
 $('tokens').addEventListener('click',e=>{const b=e.target.closest('[data-token]');if(!b||b.dataset.token===activeToken)return;activeToken=b.dataset.token;showToken();});
 async function refresh() {
@@ -87,7 +86,8 @@ async function initOI(data,version){
  function paint(){
   if(!alive()||points.length<2)return;
   const W=Math.max(280,Math.round(svg.clientWidth||el.clientWidth||600)),H=Math.max(200,Math.round(svg.clientHeight||260));
-  const L=52,R=W-72,T=16,B=Math.round((H-40)*.70),FT=B+24,FB=H-30;
+  const narrow=matchMedia('(max-width:700px)').matches;
+  const L=narrow?1:52,R=narrow?W-1:W-72,T=16,B=Math.round((H-40)*.70),FT=B+24,FB=H-30;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const min=Math.min(...points.map(p=>p.oi)),max=Math.max(...points.map(p=>p.oi)),pmin=Math.min(...points.map(p=>p.price)),pmax=Math.max(...points.map(p=>p.price));
   const pad=Math.max((max-min)*.08,max*.0001,1e-8),ppad=Math.max((pmax-pmin)*.08,pmax*.0001,1e-8);
@@ -95,20 +95,28 @@ async function initOI(data,version){
   const first=points[0].t,last=points.at(-1).t,x=t=>L+(t-first)/(last-first)*(R-L),y=v=>B-(v-low)/(high-low)*(B-T),yp=v=>B-(v-plow)/(phigh-plow)*(B-T);
   const line=(x1,y1,x2,y2,c,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`;
   const text=(x,y,v,c,anchor='start')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}">${v}</text>`;
-  let out='';for(let i=0;i<5;i++){const f=i/4,yy=T+f*(B-T);out+=line(L,yy,R,yy,'#34455b')+text(L-5,yy+4,compactOI(high-f*(high-low)),'#66ccff','end')+text(R+5,yy+4,compactOI(phigh-f*(phigh-plow))+'$','#ffdf00');}
+  let labels='';const axis=(xx,yy,v,c,anchor)=>{const label=text(xx,yy,v,c,anchor);if(!narrow)return label;labels+=label.replace('<text ','<text class="oi-inside-axis" ');return '';};
+  let out='';for(let i=0;i<5;i++){const f=i/4,yy=T+f*(B-T);out+=line(L,yy,R,yy,'#34455b')+axis(narrow?L+3:L-5,yy+4,compactOI(high-f*(high-low)),'#66ccff',narrow?'start':'end')+axis(narrow?R-3:R+5,yy+4,compactOI(phigh-f*(phigh-plow))+'$','#ffdf00',narrow?'end':'start');}
   for(const v of [min,max])out+=line(L,y(v),R,y(v),'#66ccff','stroke-dasharray="4 4" opacity=".55"');
   for(const [key,fn,color] of [['oi',y,'#66ccff'],['price',yp,'#ffdf00']]){let path='';points.forEach((p,i)=>{path+=(i===0||p.t-points[i-1].t>oiPeriods[period].ms*1.5?'M':'L')+x(p.t)+' '+fn(p[key])+' ';});out+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>`;}
   const ticks=W<450?3:5;for(let i=0;i<ticks;i++){const f=i/(ticks-1),d=new Date(first+f*(last-first));out+=text(L+f*(R-L),FB+20,period==='24h'?d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('hu-HU',period.endsWith('Y')?{year:'2-digit',month:'2-digit'}:{month:'2-digit',day:'2-digit'}),'#a2afbf',i===0?'start':i===ticks-1?'end':'middle');}
   const p=points[selected<0?points.length-1:selected];if(selected>=0){out+=line(x(p.t),T,x(p.t),B,'#b9c9dc','stroke-dasharray="3 3"');out+=`<circle cx="${x(p.t)}" cy="${y(p.oi)}" r="3" fill="#66ccff"/><circle cx="${x(p.t)}" cy="${yp(p.price)}" r="3" fill="#ffdf00"/>`;}
   out+=line(L,B+10,R,B+10,'#45566b')+text(L,FT-4,'Funding Rate','#a2afbf');
+  if(!matchMedia('(max-width:700px), (pointer:coarse)').matches&&(period==='24h'||period==='7d')){
+   const d=new Date(first);
+   if(period==='24h')d.setMinutes(0,0,0);else d.setHours(0,0,0,0);
+   while(d.getTime()<first){if(period==='24h')d.setTime(d.getTime()+3600000);else d.setDate(d.getDate()+1);}
+   while(d.getTime()<=last){const xx=x(d.getTime());out+=line(xx,T,xx,FB,'#34455b','stroke-dasharray="4 4" opacity=".45"');if(period==='24h')d.setTime(d.getTime()+3600000);else d.setDate(d.getDate()+1);}
+  }else{
   for(let i=0;i<ticks;i++){const xx=L+i/(ticks-1)*(R-L);out+=line(xx,T,xx,FB,'#34455b','opacity=".45"');}
+  }
   const peak=Math.max(.0001,...funding.map(f=>Math.abs(f.rate)))*1.12,fy=v=>FT+(peak-v)/(2*peak)*(FB-FT),zero=fy(0);
-  let fo='';
-  for(const v of [peak,0,-peak])fo+=line(L,fy(v),R,fy(v),v===0?'#a2afbf':'#34455b',v===0?'stroke-dasharray="3 3"':'')+text(R+4,fy(v)+4,fundPct(v),'#a2afbf');
+  let fo='';const upperLabels=labels;
+  for(const v of [peak,0,-peak])fo+=line(L,fy(v),R,fy(v),v===0?'#a2afbf':'#34455b',v===0?'stroke-dasharray="3 3"':'')+axis(narrow?R-3:R+4,fy(v)+4,fundPct(v),'#a2afbf',narrow?'end':'start');
   const gaps=funding.slice(1).map((f,i)=>f.t-funding[i].t).filter(v=>v>0),bw=Math.max(1,Math.min(14,(R-L)*(gaps.length?Math.min(...gaps):last-first)/(last-first)*.65));
   for(const f of funding){const xx=x(f.t),yy=fy(f.rate),positive=f.rate>=0;fo+=`<rect x="${Math.max(L,xx-bw/2)}" y="${Math.min(zero,yy)}" width="${Math.min(bw,R-Math.max(L,xx-bw/2))}" height="${Math.max(1,Math.abs(yy-zero))}" fill="${positive?'#6abb70':'#b32636'}" stroke="${positive?'#ffeb55':'#ffa0a5'}" stroke-width=".5"/>`;}
   if(selected>=0)fo+=line(x(p.t),B,x(p.t),FB,'#b9c9dc','stroke-dasharray="3 3"');
-  svg.innerHTML=out+(funding.length?fo:'');
+  svg.innerHTML=out+(funding.length?fo:'')+(funding.length?labels:upperLabels);
   const f=funding.filter(f=>f.t<=p.t).at(-1);
   const rate=selected<0?data.funding:f?f.rate:NaN;
   el.querySelector('[data-funding]').textContent=fundPct(rate);
