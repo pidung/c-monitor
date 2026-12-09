@@ -87,9 +87,17 @@
 }
 .shell.oi-shell{width:calc(100% - 10px);max-width:none;padding:5px 0;margin:0 auto}
 .oi-shell #coinGrid,.oi-shell #coinGrid>.coin-card{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+
+.oi-shell .oi-main-panel{padding:5px;margin:0}
+.oi-main-panel .overview-header{background:transparent;border:0;border-radius:0;padding:0;margin:0;gap:8px}
+.oi-main-panel #coinGrid{margin:5px 0 0;gap:0}
+.oi-main-panel #coinGrid>.coin-card{background:transparent;border:0;border-radius:0;padding:0}
+.oi-main-panel .oi-chart{position:relative;margin:0 0 5px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:5px;min-width:0}
+@media(max-width:700px),(pointer:coarse){.oi-main-panel .overview-header{gap:4px}}
 </style></head>
 <body>
   <main class="shell oi-shell">
+    <section class="panel oi-main-panel">
     <header class="overview-header">
 <div class="chart-controls"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div id="tokens" class="periods" aria-label="Token"></div></div>
 <div class="chart-actions"><button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></div>
@@ -97,6 +105,7 @@
 
     <section class="coin-grid" id="coinGrid" aria-live="polite">
       <article class="coin-card skeleton"></article>
+    </section>
     </section>
 
     <section class="panel">
