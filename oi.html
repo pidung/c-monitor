@@ -48,12 +48,23 @@
 .overview-header .chart-icon:hover{background:#2a4669}
 .overview-header .chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){.overview-header{--header-inset:8px}.header-refresh button{margin-left:auto}.overview-header .chart-icon{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px);flex-basis:clamp(28px,9vw,38px)}.overview-header .chart-icon svg{width:19px;height:19px}}
+ 
+.overview-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"controls refresh";padding-right:52px}
+.overview-header .chart-controls{grid-area:controls;display:flex;align-items:center;gap:8px;min-width:0}
+.overview-header #tokens{display:flex;flex-wrap:nowrap;gap:4px;margin:0;min-width:0}
+.overview-header #tokens button[aria-pressed=true]{color:#66ccff;border-color:#66ccff}
+@media(max-width:700px),(pointer:coarse){
+.overview-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"controls" "refresh";padding:7px 8px;gap:4px}
+.overview-header .chart-controls{display:grid;grid-template-columns:clamp(28px,9vw,38px) minmax(0,1fr);gap:4px;padding-right:42px}
+.overview-header #tokens{justify-content:center;gap:3px}
+.overview-header #tokens button{flex:1 1 0;min-width:0;padding:5px 1px;font-size:clamp(10px,3.2vw,14px);white-space:nowrap}
+.overview-header .header-refresh{justify-content:space-between}
+}
 </style></head>
 <body>
   <main class="shell">
     <header class="overview-header">
-<h1>OI / Funding</h1>
-<div class="status-wrap"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><span id="connectionDot" class="dot"></span><span id="connectionText">Kapcsolódás…</span></div>
+<div class="chart-controls"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div id="tokens" class="periods" aria-label="Token"></div></div>
 <div class="header-refresh"><div><div class="muted small">Utoljára frissítve</div><strong id="lastUpdated">—</strong></div><button id="refreshBtn" type="button">Frissítés most</button></div>
 </header>
 
@@ -82,6 +93,6 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.1"></script>
-  <script src="app.js?v=5.0-dev.13"></script>
+  <script src="app.js?v=5.0-dev.14"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
