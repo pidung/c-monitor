@@ -85,9 +85,11 @@
 .overview-header .chart-icon svg{width:19px;height:19px}
 .overview-header #tokens button{flex:0 0 auto;padding:5px 5px}
 }
+.shell.oi-shell{width:calc(100% - 10px);max-width:none;padding:5px 0;margin:0 auto}
+.oi-shell #coinGrid,.oi-shell #coinGrid>.coin-card{width:100%;max-width:none;min-width:0;box-sizing:border-box}
 </style></head>
 <body>
-  <main class="shell">
+  <main class="shell oi-shell">
     <header class="overview-header">
 <div class="chart-controls"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><div id="tokens" class="periods" aria-label="Token"></div></div>
 <div class="chart-actions"><button id="refreshBtn" class="chart-icon" type="button" aria-label="Frissítés" title="Frissítés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button></div>
