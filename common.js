@@ -46,8 +46,10 @@ if (location.pathname.startsWith("/c-monitor/test/")) {
   const badge = document.createElement("span");
   badge.setAttribute("aria-label", "Fejlesztői verzió");
   badge.title = "v5.0-dev";
-  badge.style.cssText = "position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #ff5252;border-radius:6px;padding:5px;color:#ff5252;line-height:1;z-index:2";
+  badge.style.cssText = "position:absolute;top:8px;right:var(--header-inset,8px);display:inline-flex;align-items:center;justify-content:center;border:1px solid #ff5252;border-radius:6px;padding:5px;color:#ff5252;line-height:1;z-index:2";
   badge.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg>';
+  const favicon=document.querySelector('link[rel="icon"]')||document.createElement('link');
+  favicon.rel='icon';favicon.type='image/svg+xml';favicon.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#101827"/><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10" fill="none" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');document.head.appendChild(favicon);
   const host = document.querySelector(".overview-header") || document.querySelector(".topbar") || document.querySelector(".chart-shell");
   if (host) {host.style.position="relative";host.appendChild(badge);if(!host.classList.contains("overview-header")){host.style.paddingTop="38px";}}
 }
