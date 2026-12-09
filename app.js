@@ -89,7 +89,8 @@ async function initOI(data,version){
  function paint(){
   if(!alive()||points.length<2)return;
   const W=Math.max(280,Math.round(svg.clientWidth||el.clientWidth||600)),H=Math.max(200,Math.round(svg.clientHeight||260));
-  const L=52,R=W-72,T=16,B=Math.round((H-40)*.70),FT=B+24,FB=H-30;
+  const narrow=matchMedia('(max-width:700px)').matches;
+  const L=narrow?1:52,R=narrow?W-1:W-72,T=16,B=Math.round((H-40)*.70),FT=B+24,FB=H-30;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const min=Math.min(...points.map(p=>p.oi)),max=Math.max(...points.map(p=>p.oi)),pmin=Math.min(...points.map(p=>p.price)),pmax=Math.max(...points.map(p=>p.price));
   const pad=Math.max((max-min)*.08,max*.0001,1e-8),ppad=Math.max((pmax-pmin)*.08,pmax*.0001,1e-8);
@@ -97,7 +98,8 @@ async function initOI(data,version){
   const first=points[0].t,last=points.at(-1).t,x=t=>L+(t-first)/(last-first)*(R-L),y=v=>B-(v-low)/(high-low)*(B-T),yp=v=>B-(v-plow)/(phigh-plow)*(B-T);
   const line=(x1,y1,x2,y2,c,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`;
   const text=(x,y,v,c,anchor='start')=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}">${v}</text>`;
-  let out='';for(let i=0;i<5;i++){const f=i/4,yy=T+f*(B-T);out+=line(L,yy,R,yy,'#34455b')+text(L-5,yy+4,compactOI(high-f*(high-low)),'#66ccff','end')+text(R+5,yy+4,compactOI(phigh-f*(phigh-plow))+'$','#ffdf00');}
+  let labels='';const axis=(xx,yy,v,c,anchor)=>{const label=text(xx,yy,v,c,anchor);if(!narrow)return label;labels+=label.replace('<text ','<text class="oi-inside-axis" ');return '';};
+  let out='';for(let i=0;i<5;i++){const f=i/4,yy=T+f*(B-T);out+=line(L,yy,R,yy,'#34455b')+axis(narrow?L+3:L-5,yy+4,compactOI(high-f*(high-low)),'#66ccff',narrow?'start':'end')+axis(narrow?R-3:R+5,yy+4,compactOI(phigh-f*(phigh-plow))+'$','#ffdf00',narrow?'end':'start');}
   for(const v of [min,max])out+=line(L,y(v),R,y(v),'#66ccff','stroke-dasharray="4 4" opacity=".55"');
   for(const [key,fn,color] of [['oi',y,'#66ccff'],['price',yp,'#ffdf00']]){let path='';points.forEach((p,i)=>{path+=(i===0||p.t-points[i-1].t>oiPeriods[period].ms*1.5?'M':'L')+x(p.t)+' '+fn(p[key])+' ';});out+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>`;}
   const ticks=W<450?3:5;for(let i=0;i<ticks;i++){const f=i/(ticks-1),d=new Date(first+f*(last-first));out+=text(L+f*(R-L),FB+20,period==='24h'?d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('hu-HU',period.endsWith('Y')?{year:'2-digit',month:'2-digit'}:{month:'2-digit',day:'2-digit'}),'#a2afbf',i===0?'start':i===ticks-1?'end':'middle');}
@@ -112,12 +114,12 @@ async function initOI(data,version){
   for(let i=0;i<ticks;i++){const xx=L+i/(ticks-1)*(R-L);out+=line(xx,T,xx,FB,'#34455b','opacity=".45"');}
   }
   const peak=Math.max(.0001,...funding.map(f=>Math.abs(f.rate)))*1.12,fy=v=>FT+(peak-v)/(2*peak)*(FB-FT),zero=fy(0);
-  let fo='';
-  for(const v of [peak,0,-peak])fo+=line(L,fy(v),R,fy(v),v===0?'#a2afbf':'#34455b',v===0?'stroke-dasharray="3 3"':'')+text(R+4,fy(v)+4,fundPct(v),'#a2afbf');
+  let fo='';const upperLabels=labels;
+  for(const v of [peak,0,-peak])fo+=line(L,fy(v),R,fy(v),v===0?'#a2afbf':'#34455b',v===0?'stroke-dasharray="3 3"':'')+axis(narrow?R-3:R+4,fy(v)+4,fundPct(v),'#a2afbf',narrow?'end':'start');
   const gaps=funding.slice(1).map((f,i)=>f.t-funding[i].t).filter(v=>v>0),bw=Math.max(1,Math.min(14,(R-L)*(gaps.length?Math.min(...gaps):last-first)/(last-first)*.65));
   for(const f of funding){const xx=x(f.t),yy=fy(f.rate),positive=f.rate>=0;fo+=`<rect x="${Math.max(L,xx-bw/2)}" y="${Math.min(zero,yy)}" width="${Math.min(bw,R-Math.max(L,xx-bw/2))}" height="${Math.max(1,Math.abs(yy-zero))}" fill="${positive?'#6abb70':'#b32636'}" stroke="${positive?'#ffeb55':'#ffa0a5'}" stroke-width=".5"/>`;}
   if(selected>=0)fo+=line(x(p.t),B,x(p.t),FB,'#b9c9dc','stroke-dasharray="3 3"');
-  svg.innerHTML=out+(funding.length?fo:'');
+  svg.innerHTML=out+(funding.length?fo:'')+(funding.length?labels:upperLabels);
   const f=funding.filter(f=>f.t<=p.t).at(-1);
   const rate=selected<0?data.funding:f?f.rate:NaN;
   el.querySelector('[data-funding]').textContent=fundPct(rate);
