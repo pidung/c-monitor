@@ -45,29 +45,21 @@
 .overview-shell .summary-metric strong{white-space:normal;overflow-wrap:anywhere}
 }
 @media(max-width:700px){.overview-shell #coinGrid.summary-grid{grid-template-columns:minmax(0,1fr)}}
+</style><style>
+.overview-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "status refresh";align-items:end;gap:8px 16px;padding:12px 10px 10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.overview-header h1{grid-area:title;margin:0;padding-right:42px}
+.overview-header .status-wrap{grid-area:status;justify-content:flex-start;gap:10px;padding:0 0 5px;white-space:normal}
+.header-refresh{grid-area:refresh;display:flex;align-items:center;gap:16px}
+.header-refresh strong{white-space:nowrap}.header-refresh button{white-space:nowrap}
+@media(max-width:700px){.overview-header{grid-template-columns:1fr;grid-template-areas:"title" "status" "refresh";gap:7px;padding:8px 5px}.overview-header h1{font-size:25px}.header-refresh{justify-content:space-between;gap:8px}.header-refresh strong{font-size:13px}.header-refresh button{font-size:12px}}
 </style></head>
 <body>
   <main class="shell overview-shell">
-    <header class="topbar">
-      <div>
-        <h1>Crypto Monitor</h1>
-      </div>
-      <div class="status-wrap">
-        <span id="connectionDot" class="dot"></span>
-        <span id="connectionText">Kapcsolódás…</span>
-      </div>
-    </header>
-
-    <section class="toolbar">
-      <div>
-        <div class="muted small">Utoljára frissítve</div>
-        <strong id="lastUpdated">—</strong>
-      </div>
-      <div class="toolbar-actions">
-        
-        <button id="refreshBtn" type="button">Frissítés most</button>
-      </div>
-    </section>
+    <header class="overview-header">
+<h1>Crypto Monitor</h1>
+<div class="status-wrap"><span id="connectionDot" class="dot"></span><span id="connectionText">Kapcsolódás…</span></div>
+<div class="header-refresh"><div><div class="muted small">Utoljára frissítve</div><strong id="lastUpdated">—</strong></div><button id="refreshBtn" type="button">Frissítés most</button></div>
+</header>
 
     <section class="compact-fear"><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
     <section class="summary-grid" id="coinGrid" aria-live="polite"></section>
@@ -79,7 +71,7 @@
       <p>Az adatok tájékoztató jellegűek. API-korlátozás, hálózati hiba vagy szolgáltatói kiesés esetén átmenetileg hiányozhatnak.</p>
     </footer>
   </main>
-  <script src="common.js?v=5.0-dev.1"></script>
+  <script src="common.js?v=5.0-dev.5"></script>
   <script src="overview.js?v=5.0-dev.4"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body>
 </html>
