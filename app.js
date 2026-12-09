@@ -129,9 +129,9 @@ async function initOI(data,version){
   }catch(e){if(id!==request||!alive())return;status.textContent='Az OI grafikon adatai nem elérhetők. Próbálj másik időtávot vagy frissíts.';status.classList.add('oi-error');fundStatus.textContent='Az időtengely nem elérhető.';el.querySelector('[data-amount]').textContent='—';el.querySelector('[data-notional]').textContent='';el.querySelector('[data-price]').textContent='—';console.warn('OI history',data.symbol,e);}
  }
  el.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>load(b.dataset.period)));
- function inspect(e){if(points.length<2)return;const rect=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rect.left-52)/(rect.width-124))),t=points[0].t+f*(points.at(-1).t-points[0].t);selected=points.reduce((best,p,i)=>Math.abs(p.t-t)<Math.abs(points[best].t-t)?i:best,0);paint();}
+ function inspect(e){if(e.pointerType!=='mouse'||matchMedia('(max-width:700px)').matches||points.length<2)return;const rect=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-rect.left-52)/(rect.width-124))),t=points[0].t+f*(points.at(-1).t-points[0].t);selected=points.reduce((best,p,i)=>Math.abs(p.t-t)<Math.abs(points[best].t-t)?i:best,0);paint();}
  for(const panel of [svg]){panel.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')inspect(e)});panel.addEventListener('pointerdown',inspect);panel.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){selected=-1;paint();}});}
- if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!el.isConnected){observer.disconnect();return;}paint();});observer.observe(svg);el._oiObserver=observer;}
+ if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>{if(!el.isConnected){observer.disconnect();return;}if(matchMedia('(max-width:700px)').matches)selected=-1;paint();});observer.observe(svg);el._oiObserver=observer;}
  await load(period);
 }
 $('refreshBtn').addEventListener('click',()=>{document.querySelectorAll('.oi-chart').forEach(el=>el._oiObserver?.disconnect());refresh();});refresh();
