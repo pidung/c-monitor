@@ -1,32 +1,6 @@
-async function loadCoin(coin, tickerPromise) {
-  const [ticker, premium, oi, klines] = await Promise.all([
-    tickerPromise,
-    getJSON(`${FUTURES}/fapi/v1/premiumIndex?symbol=${coin.symbol}`),
-    getJSON(`${FUTURES}/fapi/v1/openInterest?symbol=${coin.symbol}`),
-    getJSON(`${SPOT}/api/v3/klines?symbol=${coin.symbol}&interval=5m&limit=288`)
-  ]);
-
-  // A 24 órás, Binance spot gyertyákból becsült taker-flow:
-  // 2 * taker buy quote volume - teljes quote volume.
-  // Ez nem teljes piaci CVD, csak a Binance spot piac közelítése.
-  const cvd = klines.reduce((sum, k) => {
-    const totalQuote = Number(k[7]);
-    const takerBuyQuote = Number(k[10]);
-    return sum + (2 * takerBuyQuote - totalQuote);
-  }, 0);
-
-  const price = Number(ticker.lastPrice);
-  const oiBase = Number(oi.openInterest);
-  const markPrice = Number(premium.markPrice);
-  const oiUsd = oiBase * markPrice;
-  const funding = premium.lastFundingRate == null || premium.lastFundingRate === "" ? NaN : Number(premium.lastFundingRate) * 100;
-
-  return {
-    ...coin, price, change: Number(ticker.priceChangePercent),
-    quoteVolume: Number(ticker.quoteVolume),
-    oiBase, oiUsd, funding, cvd,
-    nextFunding: Number(premium.nextFundingTime)
-  };
+async function loadCoin(coin,tickerPromise){
+ const [ticker,premium,oi]=await Promise.all([tickerPromise,getJSON(FUTURES+'/fapi/v1/premiumIndex?symbol='+coin.symbol),getJSON(FUTURES+'/fapi/v1/openInterest?symbol='+coin.symbol)]);
+ return {...coin,price:Number(ticker.lastPrice),change:Number(ticker.priceChangePercent),oiBase:Number(oi.openInterest),funding:premium.lastFundingRate==null||premium.lastFundingRate===''?NaN:Number(premium.lastFundingRate)*100};
 }
 async function refreshFear() {
   const el = $('fearCard');
@@ -54,25 +28,18 @@ const icons={BTC:'<circle cx="20" cy="20" r="20" fill="#f7931a"/><text x="20" y=
 const compact=v=>Number.isFinite(v)?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
 const signed=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
 const tone=(v,digits=2)=>Number.isFinite(v)?(Number(v.toFixed(digits))>0?'up':Number(v.toFixed(digits))<0?'down':'zero'):'';
-const metric=(label,value,cls='')=>`<div class="summary-metric"><span>${label}</span><strong class="${cls}">${value}</strong></div>`;
 function card(c,d,extra={}){
- const {rank,oiChange,ratio}=extra;
- return `<article class="coin-card summary-card"><div class="coin-title"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${icons[c.ticker]}</svg><h2>${c.ticker}</h2></div><div class="summary-price">${fmtPrice(d?.price)}</div><div class="${tone(d?.change)}">${signed(d?.change)} · 24h</div>
- ${metric('Open Interest',d?compact(d.oiBase)+' '+c.ticker:'—')}
- ${metric('OI névérték',d?compact(d.oiUsd)+' USDT':'—')}
- ${metric('OI változás · ~24h',signed(oiChange),tone(oiChange))}
- <div class="summary-rank"><span>OI percentilis · 730 nap</span><strong>${Number.isFinite(rank)?rank.toFixed(1)+'%':'—'}</strong><div class="rank-track">${Number.isFinite(rank)?`<i style="left:${rank}%"></i>`:''}</div><div class="rank-labels"><span>0%</span><span>100%</span></div></div>
- ${metric('Funding',Number.isFinite(d?.funding)?(d.funding>0?'+':'')+d.funding.toFixed(4)+'%':'—',tone(d?.funding,4))}
- ${metric('Spot volume · 24h',d?compact(d.quoteVolume)+' USDT':'—')}
- ${metric('30 napos napi átlaghoz',Number.isFinite(ratio)?ratio.toFixed(2)+'×':'—')}
- ${metric('Spot CVD · 24h',d?fmtMoney(d.cvd):'—',tone(d?.cvd))}
- <nav class="summary-links"><a href="chart.html?symbol=${c.ticker}">Árfolyam ↗</a><a href="oi.html?symbol=${c.ticker}">OI / Funding ↗</a></nav></article>`;
+ const {rank}=extra;
+ const oi='oi.html?symbol='+c.ticker;
+ return `<article class="coin-card summary-card"><div class="coin-title"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">${icons[c.ticker]}</svg><h2>${c.ticker}</h2></div>
+ <a class="summary-field" href="chart.html?symbol=${c.ticker}"><div class="summary-price">${fmtPrice(d?.price)}</div><div class="${tone(d?.change)}">${signed(d?.change)} · 24h</div></a>
+ <a class="summary-field summary-rank" href="${oi}" title="730 napos OI-percentilis"><div class="summary-metric"><span>Open Interest</span><strong>${Number.isFinite(rank)?rank.toFixed(1)+'%':'—'}</strong></div><div class="rank-track">${Number.isFinite(rank)?`<i style="left:${rank}%"></i>`:''}</div></a>
+ <a class="summary-field summary-metric" href="${oi}"><span>Funding</span><strong class="${tone(d?.funding,4)}">${Number.isFinite(d?.funding)?(d.funding>0?'+':'')+d.funding.toFixed(4)+'%':'—'}</strong></a></article>`;
 }
 async function extras(c,d){
- const [a,h,k]=await Promise.allSettled([getJSON('data/'+c.symbol+'.json?v='+new Date().toISOString().slice(0,10)),getJSON(FUTURES+'/futures/data/openInterestHist?symbol='+c.symbol+'&period=5m&limit=289'),getJSON(SPOT+'/api/v3/klines?symbol='+c.symbol+'&interval=1d&limit=31')]);
- const vals=(a.value?.rows||[]).filter(r=>r[0]>=Date.now()-730*86400000&&Number.isFinite(r[1])).map(r=>r[1]);
- const old=h.value?.[0];const baseline=Number(old?.sumOpenInterest);const days=(k.value||[]).filter(x=>Number(x[6])<Date.now()).slice(-30);const avg=days.reduce((s,x)=>s+Number(x[7]),0)/days.length;
- return {rank:vals.length>=700?100*vals.filter(v=>v<=d.oiBase).length/vals.length:NaN,oiChange:baseline>0&&Math.abs(Date.now()-Number(old.timestamp)-86400000)<900000?100*(d.oiBase/baseline-1):NaN,ratio:days.length===30&&avg>0?d.quoteVolume/avg:NaN};
+ const a=await getJSON('data/'+c.symbol+'.json?v='+new Date().toISOString().slice(0,10)).catch(()=>null);
+ const vals=(a?.rows||[]).filter(r=>r[0]>=Date.now()-730*86400000&&Number.isFinite(r[1])).map(r=>r[1]);
+ return {rank:vals.length>=700&&Number.isFinite(d.oiBase)?100*vals.filter(v=>v<=d.oiBase).length/vals.length:NaN};
 }
 async function refresh(){
  const b=$('refreshBtn');if(b.disabled)return;b.disabled=true;$('connectionText').textContent='Frissítés…';
