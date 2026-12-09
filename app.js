@@ -69,7 +69,6 @@ async function refresh() {
  const results=await Promise.allSettled(tasks); const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
  coinResults=new Map(good.map(d=>[d.ticker,d]));histories.clear();
  await showToken();
- $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
  } finally {button.disabled=false;}
 }
 const oiPeriods={"24h":{interval:"5m",ms:300000,count:289},"7d":{interval:"1h",ms:3600000,count:169},"30d":{interval:"4h",ms:14400000,count:180}};
