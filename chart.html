@@ -47,6 +47,15 @@
 .chart-controls .chart-actions{margin-left:auto}
 @media(max-width:700px),(pointer:coarse){.chart-controls #tokens{justify-self:start}}
 @media(max-width:340px){.chart-controls #tokens button{padding-inline:2px}}
+
+.chart-controls #periods{flex:1 1 0;justify-content:center;min-width:0}
+.chart-controls .chart-actions{flex:0 0 auto;margin-left:0}
+.chart-actions > span[aria-label="Fejlesztői verzió"]{position:static!important;flex-shrink:0}
+@media(max-width:700px),(pointer:coarse){
+.chart-controls #periods{justify-content:center}
+.chart-actions > span[aria-label="Fejlesztői verzió"]{padding:4px!important}
+}
+@media(max-width:340px){.chart-controls .chart-actions{gap:2px}.chart-actions > span[aria-label="Fejlesztői verzió"]{padding:2px!important}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head><body><main class="shell chart-shell"><section class="panel">
       <div class="chart-controls">
         <a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
@@ -56,4 +65,4 @@
       </div>
       <div class="chart-stage">      <div id="drawingTools" class="periods" style="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0"><button type="button" class="chart-icon" data-mode="select" title="Kijelölés" aria-label="Kijelölés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l15 11-7 1-3 7z"/></svg></button><button type="button" class="chart-icon" data-mode="trend" title="Trendvonal" aria-label="Trendvonal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21L21 3"/></svg></button><button type="button" class="chart-icon" data-mode="horizontal" title="Vízszintes" aria-label="Vízszintes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21"/></svg></button><button type="button" class="chart-icon" data-mode="ray" title="Vízszintes félegyenes" aria-label="Vízszintes félegyenes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2.5"/><path d="M7 12H22"/></svg></button><button type="button" class="chart-icon" id="deleteDrawing" disabled title="Törlés" aria-label="Törlés"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H9l-5-5a2 2 0 0 1 0-3zM8 9l8 8M12 21h10"/></svg></button><button type="button" class="chart-icon" id="clearDrawings" title="Mind törlése" aria-label="Mind törlése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button><button type="button" class="chart-icon" data-style="solid" title="Folytonos vonal" aria-label="Folytonos vonal"><svg viewBox="0 0 24 24"><path d="M3 12H21" /></svg></button><button type="button" class="chart-icon" data-style="dashed" title="Szaggatott vonal" aria-label="Szaggatott vonal"><svg viewBox="0 0 24 24"><path d="M3 12H21" stroke-dasharray="4 4"/></svg></button><button type="button" class="chart-icon" data-color="#ffffff" title="Fehér" aria-label="Fehér"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" style="fill:#ffffff;stroke:none"/></svg></button><button type="button" class="chart-icon" data-color="#ffdf00" title="Sárga" aria-label="Sárga"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" style="fill:#ffdf00;stroke:none"/></svg></button><button type="button" class="chart-icon" data-color="#66ccff" title="Világoskék" aria-label="Világoskék"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" style="fill:#66ccff;stroke:none"/></svg></button></div><div id="drawingStatus" role="status" hidden></div><div id="priceCharts" class="price-charts"></div></div>
     </section>
-</main><script src="common.js?v=5.0-dev.1"></script><script src="charts.js?v=4.15"></script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body></html>
+</main><script src="common.js?v=5.0-dev.16"></script><script src="charts.js?v=4.15"></script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn)); }</script></body></html>
