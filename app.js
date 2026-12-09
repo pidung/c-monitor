@@ -63,39 +63,16 @@ async function refresh() {
  $("connectionText").textContent="Adatok frissítése…"; $("connectionDot").className="dot";
  const tasks=COINS.map(coin=>{
    const ticker=getJSON(`${SPOT}/api/v3/ticker/24hr?symbol=${coin.symbol}`);
-   ticker.then(t=>{const el=$("quote"+coin.ticker);el.querySelector('.price').textContent=fmtPrice(+t.lastPrice);const c=el.querySelector('.change');const raw=Number(t.priceChangePercent); const rounded=Number(raw.toFixed(2)); c.textContent=pct(rounded)+' · 24h';c.className='change '+signedClass(rounded);}).catch(()=>{$("quote"+coin.ticker).querySelector('.change').textContent='Adat nem elérhető'; $("quote"+coin.ticker).querySelector('.change').className='change';});
    return loadCoin(coin,ticker);
  });
- const fear=refreshFear();
  try {
  const results=await Promise.allSettled(tasks); const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
  coinResults=new Map(good.map(d=>[d.ticker,d]));histories.clear();
  await showToken();
- await fear; $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
+ $("lastUpdated").textContent=new Date().toLocaleString('hu-HU');
  $("connectionText").textContent=good.length===3&&!document.querySelector(".oi-error")?'Adatkapcsolat rendben':'Részleges adatkapcsolat'; $("connectionDot").className='dot '+(good.length===3&&!document.querySelector(".oi-error")?'good':'bad');
  } finally {button.disabled=false;}
 }
-async function refreshFear() {
-  const el = $('fearCard');
-  try {
-    const response = await getJSON('https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest');
-    const d = response.data;
-    const v = Number(d.value);
-    if (d.value == null || !Number.isFinite(v) || v < 0 || v > 100) throw Error('Érvénytelen index');
-    el.querySelector('.fear-value').textContent = v + ' / 100';
-    el.querySelector('.fear-label').textContent = d.value_classification || '—';
-    el.querySelector('progress').value = v;
-    const date = new Date(d.update_time || d.timestamp || '');
-    el.querySelector('.fear-date').textContent = Number.isFinite(date.getTime()) ? date.toLocaleString('hu-HU') : '';
-  } catch (error) {
-    el.querySelector('.fear-value').textContent = '—';
-    el.querySelector('.fear-label').textContent = 'CMC adat nem elérhető';
-    el.querySelector('progress').removeAttribute('value');
-    el.querySelector('.fear-date').textContent = '';
-    console.warn('CoinMarketCap Fear & Greed:', error);
-  }
-}
-
 const oiPeriods={"24h":{interval:"5m",ms:300000,count:289},"7d":{interval:"1h",ms:3600000,count:169},"30d":{interval:"4h",ms:14400000,count:180}};
 oiPeriods["1Y"]={interval:"1d",ms:86400000,count:365};
 oiPeriods["2Y"]={interval:"1d",ms:86400000,count:730};
