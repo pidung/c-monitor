@@ -34,29 +34,28 @@
  .oi-values>[data-funding-label]{grid-row:1;grid-column:3}
 }
 </style>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="icon-192.png"><style>.overview-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title title" "status refresh";align-items:center;gap:4px 12px;padding:8px 12px;margin-bottom:12px;background:linear-gradient(145deg,rgba(23,36,56,.98),rgba(16,27,43,.98));border:1px solid var(--line);border-radius:16px}
+.overview-header h1{grid-area:title;margin:0;padding-right:42px;font-size:clamp(25px,3vw,34px);line-height:1.1}
+.overview-header .status-wrap{grid-area:status;justify-content:flex-start;gap:8px;padding:0;white-space:normal}
+.header-refresh{grid-area:refresh;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.header-refresh>div{flex:0 0 auto;min-width:max-content;white-space:nowrap;line-height:1.2}
+.overview-header #lastUpdated{display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+.header-refresh button{white-space:nowrap;flex-shrink:0;padding:6px 10px}
+@media(max-width:700px){.overview-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "status" "refresh";gap:4px;padding:7px 8px}.overview-header h1{font-size:25px}.header-refresh{justify-content:space-between;gap:6px}.overview-header #lastUpdated{font-size:clamp(11px,3.4vw,13px)}.header-refresh button{font-size:12px}}
+
+.shell{padding-top:12px}.overview-header{--header-inset:12px}
+.overview-header .chart-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;padding:0;border:1px solid #456184;border-radius:9px;background:#203653;color:var(--text);text-decoration:none}
+.overview-header .chart-icon:hover{background:#2a4669}
+.overview-header .chart-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.overview-header{--header-inset:8px}.header-refresh button{margin-left:auto}.overview-header .chart-icon{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px);flex-basis:clamp(28px,9vw,38px)}.overview-header .chart-icon svg{width:19px;height:19px}}
+</style></head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div>
-        <h1>OI / Funding</h1><a href="index.html">← Áttekintő</a>
-      </div>
-      <div class="status-wrap">
-        <span id="connectionDot" class="dot"></span>
-        <span id="connectionText">Kapcsolódás…</span>
-      </div>
-    </header>
-
-    <section class="toolbar">
-      <div>
-        <div class="muted small">Utoljára frissítve</div>
-        <strong id="lastUpdated">—</strong>
-      </div>
-      <div class="toolbar-actions">
-        
-        <button id="refreshBtn" type="button">Frissítés most</button>
-      </div>
-    </section>
+    <header class="overview-header">
+<h1>OI / Funding</h1>
+<div class="status-wrap"><a class="chart-icon" href="index.html" aria-label="Áttekintő" title="Áttekintő"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a><span id="connectionDot" class="dot"></span><span id="connectionText">Kapcsolódás…</span></div>
+<div class="header-refresh"><div><div class="muted small">Utoljára frissítve</div><strong id="lastUpdated">—</strong></div><button id="refreshBtn" type="button">Frissítés most</button></div>
+</header>
 
     <section class="price-grid" id="priceGrid" aria-label="Árfolyamok és piaci hangulat"><a class="coin-card quote-card" href="chart.html?symbol=BTC" id="quoteBTC"><strong>BTC</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=BNB" id="quoteBNB"><strong>BNB</strong><div class="price">—</div><div class="change">—</div></a><a class="coin-card quote-card" href="chart.html?symbol=SOL" id="quoteSOL"><strong>SOL</strong><div class="price">—</div><div class="change">—</div></a><article class="coin-card fear-card" id="fearCard"><strong>Fear &amp; Greed</strong><div class="fear-value">—</div><progress max="100" value="0" aria-label="Fear and Greed"></progress><div class="fear-label small">Betöltés…</div><div class="muted small"><a href="https://coinmarketcap.com/charts/fear-and-greed-index/">CoinMarketCap</a> · <span class="fear-date"></span></div></article></section>
     <section class="coin-grid" id="coinGrid" aria-live="polite">
