@@ -85,12 +85,14 @@
 @media(max-width:319px){.overview-shell #coinGrid.summary-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.overview-shell .compact-fear .fear-card{width:100%;max-width:none}}
 .summary-oi-funding{display:flow-root}.summary-oi-funding .summary-funding{border-bottom:0}
+.overview-header #connectionStatus[hidden]{display:none}.overview-header #connectionStatus{color:#ffa0a5}.overview-header:has(#connectionStatus[hidden]){grid-template-areas:"title title" "refresh refresh"}
+@media(max-width:700px){.overview-header:has(#connectionStatus[hidden]){grid-template-areas:"title" "refresh"}}
 </style></head>
 <body>
   <main class="shell overview-shell">
     <header class="overview-header">
 <h1>Crypto Monitor</h1>
-<div class="status-wrap"><span id="connectionDot" class="dot"></span><span id="connectionText">Kapcsolódás…</span></div>
+<div class="status-wrap" id="connectionStatus" role="status" hidden><span id="connectionText"></span></div>
 <div class="header-refresh"><div><div class="muted small">Utoljára frissítve</div><strong id="lastUpdated">—</strong></div><button id="refreshBtn" type="button">Frissítés most</button></div>
 </header>
 
@@ -105,7 +107,7 @@
     </footer>
   </main>
   <script src="common.js?v=5.0-dev.7"></script>
-  <script src="overview.js?v=5.0-dev.20"></script>
+  <script src="overview.js?v=5.0-dev.21"></script>
 <script>
 (() => {
   const grid = document.getElementById('coinGrid');
