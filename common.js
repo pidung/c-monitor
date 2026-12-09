@@ -50,6 +50,8 @@ if (location.pathname.startsWith("/c-monitor/test/")) {
   badge.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10"/></svg>';
   const favicon=document.querySelector('link[rel="icon"]')||document.createElement('link');
   favicon.rel='icon';favicon.type='image/svg+xml';favicon.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#101827"/><path d="M9 3h6M10 3v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M7 16h10" fill="none" stroke="#ff5252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');document.head.appendChild(favicon);
-  const host = document.querySelector(".overview-header") || document.querySelector(".topbar") || document.querySelector(".chart-shell");
+  const chartActions = document.querySelector(".chart-shell .chart-controls .chart-actions");
+  if (chartActions) { badge.style.position="static"; chartActions.prepend(badge); }
+  const host = chartActions ? null : document.querySelector(".overview-header") || document.querySelector(".topbar") || document.querySelector(".chart-shell");
   if (host) {host.style.position="relative";host.appendChild(badge);if(!host.classList.contains("overview-header")){host.style.paddingTop="38px";}}
 }
